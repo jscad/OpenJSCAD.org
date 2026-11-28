@@ -1,10 +1,8 @@
-import * as vec3 from '../vec3/index.js'
-
-const ba = vec3.create()
-const ca = vec3.create()
+import {normalize} from '../vec3/normalize.js'
 
 /**
  * Create a plane from the given points.
+ * @see Newell's Method for Computing the Plane Equation of a Polygon
  *
  * @param {Plane} out - receiving plane
  * @param {Array} vertices - list of points on the plane
@@ -14,33 +12,52 @@ const ca = vec3.create()
 export const fromPoints = (out, ...vertices) => {
   const len = vertices.length
 
-  // Calculate normal vector for a single vertex
-  // Inline to avoid allocations
-  const vertexNormal = (index) => {
-    const a = vertices[index]
-    const b = vertices[(index + 1) % len]
-    const c = vertices[(index + 2) % len]
-    vec3.subtract(ba, b, a) // ba = b - a
-    vec3.subtract(ca, c, a) // ca = c - a
-    vec3.cross(ba, ba, ca) // ba = ba x ca
-    vec3.normalize(ba, ba)
-    return ba
+  if (len === 3) {
+    const a = vertices[0]
+    const b = vertices[1]
+    const c = vertices[2]
+    // Inline cross products (b - a) x (c - a)
+    const bax = b[0] - a[0]
+    const bay = b[1] - a[1]
+    const baz = b[2] - a[2]
+    const cax = c[0] - a[0]
+    const cay = c[1] - a[1]
+    const caz = c[2] - a[2]
+
+    out[0] = bay * caz - baz * cay
+    out[1] = baz * cax - bax * caz
+    out[2] = bax * cay - bay * cax
+    normalize(out, out)
+
+    // Distance from 0,0,0
+    out[3] = out[0] * a[0] + out[1] * a[1] + out[2] * a[2]
+
+    return out
   }
 
-  if (len === 3) {
-    // optimization for triangles, which are always coplanar
-    vec3.copy(out, vertexNormal(0))
-  } else {
-    // sum of vertex normals
-    out[0] = 0
-    out[1] = 0
-    out[2] = 0
-    vertices.forEach((v, i) => {
-      vec3.add(out, out, vertexNormal(i))
-    })
-    // normalize sum
-    vec3.normalize(out, out)
+  // Newell's method
+  // Sum of unnormalized normal components
+  let nx = 0
+  let ny = 0
+  let nz = 0
+
+  let prev = vertices[len - 1]
+  for (let i = 0; i < len; i++) {
+    const curr = vertices[i]
+    nx += (prev[1] - curr[1]) * (prev[2] + curr[2])
+    ny += (prev[2] - curr[2]) * (prev[0] + curr[0])
+    nz += (prev[0] - curr[0]) * (prev[1] + curr[1])
+    prev = curr
   }
-  out[3] = vec3.dot(out, vertices[0])
+
+  out[0] = nx
+  out[1] = ny
+  out[2] = nz
+  normalize(out, out)
+
+  // Distance from 0,0,0
+  const v0 = vertices[0]
+  out[3] = out[0] * v0[0] + out[1] * v0[1] + out[2] * v0[2]
+
   return out
 }
