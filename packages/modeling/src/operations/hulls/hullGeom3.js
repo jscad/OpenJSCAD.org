@@ -15,7 +15,8 @@ export const hullGeom3 = (geometries) => {
   // extract the unique vertices from the geometries
   const unique = toUniquePoints(geometries)
 
-  if (unique.length === 0) return geom3.create()
+  // NOTE: more than three vertices are required to create a new geometry
+  if (unique.length < 3) return geom3.create()
 
   return geom3.create(hullPoints3(unique))
 }
