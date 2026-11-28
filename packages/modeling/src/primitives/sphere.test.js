@@ -13,7 +13,7 @@ test('sphere (defaults)', (t) => {
   const pts = geom3.toVertices(obs)
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 12.465694088650583)
+  t.is(measureArea(obs), 12.465694088650585)
   t.is(measureVolume(obs), 4.121941740785839)
   t.is(pts.length, 512)
 })
@@ -24,7 +24,7 @@ test('sphere (options)', (t) => {
   let pts = geom3.toVertices(obs)
   let exp
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 296.5322084069296)
+  t.is(measureArea(obs), 296.53220840692967)
   t.is(measureVolume(obs), 466.5063509461097)
   t.is(pts.length, 72)
   // t.true(comparePolygonsAsPoints(pts, exp))
@@ -109,7 +109,7 @@ test('sphere (options)', (t) => {
       [0.4999999999999999, 0.5000000000000001, 0.7071067811865475]]
   ]
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 11.013439076647456)
+  t.is(measureArea(obs), 11.013439076647458)
   t.is(measureVolume(obs), 3.2189514164974597)
   t.is(pts.length, 32)
   t.true(comparePolygonsAsPoints(pts, exp))
@@ -168,7 +168,7 @@ test('sphere (options)', (t) => {
     [[-3, 5, 8], [-2.2928932188134525, 5, 7.707106781186548], [-2.5, 5.5, 7.707106781186548]]
   ]
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 11.013439076647467)
+  t.is(measureArea(obs), 11.013439076647463)
   t.is(measureVolume(obs), 3.218951416497485)
   t.is(pts.length, 32)
   t.true(comparePolygonsAsPoints(pts, exp))

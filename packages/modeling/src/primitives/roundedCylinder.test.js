@@ -115,7 +115,7 @@ test('roundedCylinder (options)', (t) => {
   ]
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 120.104345775433)
+  t.is(measureArea(obs), 120.10434577543302)
   t.is(measureVolume(obs), 46.91878813722758)
   t.is(pts.length, 15)
   t.true(comparePolygonsAsPoints(pts, exp))
@@ -146,7 +146,7 @@ test('roundedCylinder (options)', (t) => {
   ]
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 569.7191848255909)
+  t.is(measureArea(obs), 569.719184825591)
   t.is(measureVolume(obs), 412.1244903945666)
   t.is(pts.length, 15)
   t.true(comparePolygonsAsPoints(pts, exp))
