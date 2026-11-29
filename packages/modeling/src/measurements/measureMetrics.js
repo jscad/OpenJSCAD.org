@@ -33,9 +33,13 @@ const calculateGeom3Metrics = (geometry) => {
   const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent)
   
   // spacing is kept wider than epsilon to group close vertices effectively
-  const spacing = epsilon * 10 
+  let spacing = epsilon * 10
+  const totalCells = ((maxX - minX) / spacing + 2) * ((maxY - minY) / spacing + 2) * ((maxZ - minZ) / spacing + 2)
+  if (totalCells > Number.MAX_SAFE_INTEGER) {
+    spacing *= Math.cbrt(totalCells / Number.MAX_SAFE_INTEGER) * 1.001
+  }
 
-  return { epsilon, spacing, minX, minY, minZ }
+  return { epsilon, spacing, minX, maxX, minY, maxY, minZ, maxZ }
 }
 
 /*
@@ -60,9 +64,15 @@ const calculateGeom2Metrics = (geometry) => {
 
   // 1e-6 (0.000001) precision handling for 64 bit float drift
   const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent);
-  const spacing = epsilon * 10; 
 
-  return { epsilon, spacing, minX, minY };
+  // spacing is kept wider than epsilon to group close vertices effectively
+  let spacing = epsilon * 10
+  const totalCells = ((maxX - minX) / spacing + 2) * ((maxY - minY) / spacing + 2)
+  if (totalCells > Number.MAX_SAFE_INTEGER) {
+    spacing *= Math.sqrt(totalCells / Number.MAX_SAFE_INTEGER) * 1.001
+  }
+
+  return { epsilon, spacing, minX, maxX, minY, maxY };
 }
 
 /*
@@ -84,9 +94,15 @@ const calculatePath2Metrics = (geometry) => {
 
   // 1e-6 (0.000001) precision handling for 64 bit float drift
   const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent);
-  const spacing = epsilon * 10; 
 
-  return { epsilon, spacing, minX, minY };
+  // spacing is kept wider than epsilon to group close vertices effectively
+  let spacing = epsilon * 10
+  const totalCells = ((maxX - minX) / spacing + 2) * ((maxY - minY) / spacing + 2)
+  if (totalCells > Number.MAX_SAFE_INTEGER) {
+    spacing *= Math.sqrt(totalCells / Number.MAX_SAFE_INTEGER) * 1.001
+  }
+
+  return { epsilon, spacing, minX, maxX, minY, maxY };
 }
 
 /*
@@ -109,9 +125,15 @@ const calculatePath3Metrics = (geometry) => {
 
   // 1e-6 (0.000001) precision handling for 64 bit float drift
   const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent);
-  const spacing = epsilon * 10; 
 
-  return { epsilon, spacing, minX, minY };
+  // spacing is kept wider than epsilon to group close vertices effectively
+  let spacing = epsilon * 10
+  const totalCells = ((maxX - minX) / spacing + 2) * ((maxY - minY) / spacing + 2) * ((maxZ - minZ) / spacing + 2)
+  if (totalCells > Number.MAX_SAFE_INTEGER) {
+    spacing *= Math.cbrt(totalCells / Number.MAX_SAFE_INTEGER) * 1.001
+  }
+
+  return { epsilon, spacing, minX, maxX, minY, maxY, minZ, maxZ }
 }
 
 
@@ -138,9 +160,15 @@ const calculateSliceMetrics = (geometry) => {
 
   // 1e-6 (0.000001) precision handling for 64 bit float drift
   const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent);
-  const spacing = epsilon * 10; 
 
-  return { epsilon, spacing, minX, minY };
+  // spacing is kept wider than epsilon to group close vertices effectively
+  let spacing = epsilon * 10
+  const totalCells = ((maxX - minX) / spacing + 2) * ((maxY - minY) / spacing + 2) * ((maxZ - minZ) / spacing + 2)
+  if (totalCells > Number.MAX_SAFE_INTEGER) {
+    spacing *= Math.cbrt(totalCells / Number.MAX_SAFE_INTEGER) * 1.001
+  }
+
+  return { epsilon, spacing, minX, maxX, minY, maxY, minZ, maxZ }
 }
 
 // cache of measurements
@@ -166,7 +194,7 @@ const measureCached = (geometry, measureFn) => {
 }
 
 /**
- * Measure the metrics of the given geometries, i.e. epsilon, spacing, minX, minY, minZ.
+ * Measure the metrics of the given geometries, i.e. epsilon, spacing, minX, maxX, minY, maxY, minZ, maxZ.
  *
  * Metrics are used for comparing points and creating hashes.
  *
@@ -186,7 +214,7 @@ export const measureMetrics = (...geometries) => {
     if (path2.isA(geometry)) return measureCached(geometry, calculatePath2Metrics)
     if (path3.isA(geometry)) return measureCached(geometry, calculatePath3Metrics)
     if (slice.isA(geometry)) return measureCached(geometry, calculateSliceMetrics)
-    return { epsilon: 0, spacing: 0, minX: 0, minY: 0, minZ: 0 }
+    return { epsilon: 0, spacing: 0, minX: 0, maxX: 0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 }
   })
   return results.length === 1 ? results[0] : results
 }
