@@ -8,6 +8,7 @@
 export { measureAggregateArea } from './measureAggregateArea.js'
 export { measureAggregateBoundingBox } from './measureAggregateBoundingBox.js'
 export { measureAggregateEpsilon } from './measureAggregateEpsilon.js'
+export { measureAggregateMetrics } from './measureAggregateMetrics.js'
 export { measureAggregateVolume } from './measureAggregateVolume.js'
 export { measureArea } from './measureArea.js'
 export { measureBoundingBox } from './measureBoundingBox.js'

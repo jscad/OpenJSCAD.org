@@ -158,8 +158,8 @@ const calculateSliceMetrics = (geometry) => {
 
   const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ)
 
-  // 1e-6 (0.000001) precision handling for 64 bit float drift
-  const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent);
+  // 1e-6 (0.000001) precision handling for 64 bit float drift (with non-zero floor)
+  const epsilon = Math.max(extent * 1e-6, 1e-12)
 
   // spacing is kept wider than epsilon to group close vertices effectively
   let spacing = epsilon * 10
