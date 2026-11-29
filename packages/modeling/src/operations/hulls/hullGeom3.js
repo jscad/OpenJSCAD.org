@@ -1,7 +1,7 @@
 import * as geom3 from '../../geometries/geom3/index.js'
 
 import { hullPoints3 } from './hullPoints3.js'
-import { toUniquePoints } from './toUniquePoints.js'
+import { toUniquePoints } from './toUniquePoints3D.js'
 
 /*
  * Create a convex hull of the given geom3 geometries.
