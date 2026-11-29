@@ -6,52 +6,54 @@ test('vec2: hash() should return unique values', (t) => {
   let vec = [0, 0]
   let value
 
-  let metrics = { epsilon: 0.000019999999999999998, minX: -5, minY: -5 }
+  const epsilon = 0.000019999999999999998
+  const spacing = epsilon * 10
+  let metrics = { epsilon, minX: -5, minY: -5, maxX: 5, maxY: 5, spacing }
 
   value = hash(vec, metrics)
-  t.is(value, 3804562831)
+  t.is(value, 1250075000)
   value = hash(vec, metrics)
-  t.is(value, 3804562831)
+  t.is(value, 1250075000)
 
-  // diffs: epsilon
-  metrics = { epsilon: 0.000199999999999999998, minX: -5, minY: -5 }
+  // diffs: epsilon and spacing
+  metrics = { epsilon: epsilon * 10, minX: -5, minY: -5, maxX: 5, maxY: 5, spacing: spacing * 10 }
 
   value = hash(vec, metrics)
-  t.is(value, 926980911)
+  t.is(value, 12507500)
   value = hash(vec, metrics)
-  t.is(value, 926980911)
+  t.is(value, 12507500)
 
   // diffs: minX
-  metrics = { epsilon: 0.000199999999999999998, minX: -5.5, minY: -5 }
+  metrics = { epsilon, minX: -5.5, minY: -5, maxX: 5, maxY: 5, spacing }
 
   value = hash(vec, metrics)
-  t.is(value, 436603175)
+  t.is(value, 1375080000)
   value = hash(vec, metrics)
-  t.is(value, 436603175)
+  t.is(value, 1375080000)
 
   // diffs: minY
-  metrics = { epsilon: 0.000199999999999999998, minX: -5.5, minY: -5.5 }
+  metrics = { epsilon, minX: -5.5, minY: -5.5, maxX: 5, maxY: 5, spacing }
 
   value = hash(vec, metrics)
-  t.is(value, 1828233679)
+  t.is(value, 1443832500)
   value = hash(vec, metrics)
-  t.is(value, 1828233679)
+  t.is(value, 1443832500)
 
   // diffs: vec
   vec = [1, 0]
-  metrics = { epsilon: 0.000199999999999999998, minX: -5.5, minY: -5.5 }
+  metrics = { epsilon, minX: -5.5, minY: -5.5, maxX: 5, maxY: 5, spacing }
 
   value = hash(vec, metrics)
-  t.is(value, 2580505311)
+  t.is(value, 1706342500)
   value = hash(vec, metrics)
-  t.is(value, 2580505311)
+  t.is(value, 1706342500)
 
   // diffs: vec
   vec = [1, 1]
-  metrics = { epsilon: 0.000199999999999999998, minX: -5.5, minY: -5.5 }
+  metrics = { epsilon, minX: -5.5, minY: -5.5, maxX: 5, maxY: 5, spacing }
 
   value = hash(vec, metrics)
-  t.is(value, 2549158959)
+  t.is(value, 1706347500)
   value = hash(vec, metrics)
-  t.is(value, 2549158959)
+  t.is(value, 1706347500)
 })
