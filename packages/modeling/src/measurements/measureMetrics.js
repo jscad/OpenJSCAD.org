@@ -9,6 +9,7 @@ import * as slice from '../geometries/slice/index.js'
 /*
  * Computes the geometric bounding properties and ideal tolerances for Geom3 geometries.
  * @param {Geometry} geometry - the geometry to measure
+ * @return metrics
  */
 const calculateGeom3Metrics = (geometry) => {
   let minX = Infinity, minY = Infinity, minZ = Infinity
