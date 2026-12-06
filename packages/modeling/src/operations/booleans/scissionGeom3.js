@@ -2,7 +2,7 @@ import * as vec3 from '../../maths/vec3/index.js'
 
 import * as geom3 from '../../geometries/geom3/index.js'
 
-import { measureMetrics } from './../../measurements/MeasureMetrics.js'
+import { measureMetrics } from '../../measurements/MeasureMetrics.js'
 
 // returns array numerically sorted and duplicates removed
 const sortNb = (array) => array.sort((a, b) => a - b).filter((item, pos, ary) => !pos || item !== ary[pos - 1])
