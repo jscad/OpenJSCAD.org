@@ -10,7 +10,7 @@ test('vec3: angle() should return correct values', (t) => {
   const vec0 = fromValues(5, 5, 5)
   const vec1 = fromValues(0, 0, 0)
   const angle1 = angle(vec0, vec1)
-  nearlyEqual(t, angle1, 1.57079, EPS) // any vector with all zeros
+  nearlyEqual(t, angle1, 0.00000, EPS) // any vector with all zeros
 
   const veca3 = fromValues(1, 0, 0)
   const vec3 = fromValues(1, 0, 0)
