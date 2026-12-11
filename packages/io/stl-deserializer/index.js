@@ -280,7 +280,7 @@ const deserializeAsciiSTL = (stl, filename, version, elementFormatter) => {
   // -- Find all models
   const objects = stl.split('endsolid')
   const elements = []
-  for (let o = 1; o < objects.length; o++) {
+  for (let o = 0; o < objects.length - 1; o++) {
     // -- Translation: a non-greedy regex for facet {...} endloop pattern
     const patt = /\bfacet[\s\S]*?endloop/mgi
     const vertices = []
@@ -290,7 +290,7 @@ const deserializeAsciiSTL = (stl, filename, version, elementFormatter) => {
     let vertexIndex = 0
     let err = 0
 
-    const match = stl.match(patt)
+    const match = objects[o].match(patt)
     if (match == null) continue
     for (let i = 0; i < match.length; i++) {
       // -- 1 normal with 3 numbers, 3 different vertex objects each with 3 numbers:
@@ -351,7 +351,7 @@ const deserializeAsciiSTL = (stl, filename, version, elementFormatter) => {
     }
 
     elements.push(
-      elementFormatter({ vertices, triangles, colors, index: o })
+      elementFormatter({ vertices, triangles, colors, index: o + 1 })
     )
   }
 
