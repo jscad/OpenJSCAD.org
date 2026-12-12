@@ -1,5 +1,3 @@
-import { dot } from './dot.js'
-
 /**
  * Calculate the angle between two vectors.
  *

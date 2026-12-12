@@ -85,9 +85,7 @@ const minkowskiSumNonConvexConvex = (geomA, geomB) => {
 
   // Compute Minkowski sum for each tetrahedron
   const verticesB = extractUniqueVertices(geomB)
-  const parts = tetrahedra.map((tet) => {
-    return minkowskiSumVertices(tet, verticesB)
-  })
+  const parts = tetrahedra.map((tet) => minkowskiSumVertices(tet, verticesB))
 
   // Union all parts using internal unionGeom3
   if (parts.length === 1) {

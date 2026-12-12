@@ -13,9 +13,7 @@ import {
 // considered the same up to floating-point noise.
 const NEARLY_EQUAL_ULPS = 4
 
-const nearlyEqualCoords = (a, b) => {
-  return Math.abs(a - b) <= NEARLY_EQUAL_ULPS * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b))
-}
+const nearlyEqualCoords = (a, b) => Math.abs(a - b) <= NEARLY_EQUAL_ULPS * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b))
 
 const nearlyEquals = (p1, p2) => {
   return nearlyEqualCoords(p1[0], p2[0]) && nearlyEqualCoords(p1[1], p2[1])

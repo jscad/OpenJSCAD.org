@@ -1,4 +1,4 @@
-import {normalize} from '../vec3/normalize.js'
+import { normalize } from '../vec3/normalize.js'
 
 /**
  * Create a plane from the given points.

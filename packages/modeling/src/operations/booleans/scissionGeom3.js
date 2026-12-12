@@ -15,7 +15,6 @@ export const scissionGeom3 = (geometry) => {
   const pl = polygons.length
 
   const indexesPerVertex = new Map()
-  const temp = vec3.create()
   polygons.forEach((polygon, index) => {
     polygon.vertices.forEach((vertex) => {
       const key = vec3.hash(vertex, metrics)

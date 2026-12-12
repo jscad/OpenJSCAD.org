@@ -21,9 +21,9 @@ const calculateGeom3Metrics = (geometry) => {
     const vertices = polygons[i].vertices
     for (let j = 0; j < vertices.length; j += 1) {
       const v = vertices[j]
-      const x = v[0]; if (x < minX) minX = x; if (x > maxX) maxX = x;
-      const y = v[1]; if (y < minY) minY = y; if (y > maxY) maxY = y;
-      const z = v[2]; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+      const x = v[0]; if (x < minX) minX = x; if (x > maxX) maxX = x
+      const y = v[1]; if (y < minY) minY = y; if (y > maxY) maxY = y
+      const z = v[2]; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z
     }
   }
 
@@ -48,23 +48,23 @@ const calculateGeom3Metrics = (geometry) => {
  * @param {Geometry} geometry - the geometry to measure
  */
 const calculateGeom2Metrics = (geometry) => {
-  let minX = Infinity, minY = Infinity;
-  let maxX = -Infinity, maxY = -Infinity;
+  let minX = Infinity, minY = Infinity
+  let maxX = -Infinity, maxY = -Infinity
 
   const outlines = geom2.toOutlines(geometry)
   for (let o = 0; o < outlines.length; o += 1) {
     const outline = outlines[o]
     for (let i = 0; i < outline.length; i += 1) {
       const p = outline[i]
-      const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x;
-      const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y;
+      const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x
+      const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y
     }
   }
 
-  const extent = Math.max(maxX - minX, maxY - minY);
+  const extent = Math.max(maxX - minX, maxY - minY)
 
   // 1e-6 (0.000001) precision handling for 64 bit float drift
-  const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent);
+  const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent)
 
   // spacing is kept wider than epsilon to group close vertices effectively
   let spacing = epsilon * 10
@@ -73,7 +73,7 @@ const calculateGeom2Metrics = (geometry) => {
     spacing *= Math.sqrt(totalCells / Number.MAX_SAFE_INTEGER) * 1.001
   }
 
-  return { epsilon, spacing, minX, maxX, minY, maxY };
+  return { epsilon, spacing, minX, maxX, minY, maxY }
 }
 
 /*
@@ -81,20 +81,20 @@ const calculateGeom2Metrics = (geometry) => {
  * @param {Geometry} geometry - the geometry to measure
  */
 const calculatePath2Metrics = (geometry) => {
-  let minX = Infinity, minY = Infinity;
-  let maxX = -Infinity, maxY = -Infinity;
+  let minX = Infinity, minY = Infinity
+  let maxX = -Infinity, maxY = -Infinity
 
   const points = path2.toPoints(geometry)
   for (let i = 0; i < points.length; i += 1) {
     const p = points[i]
-    const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x;
-    const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x
+    const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y
   }
 
-  const extent = Math.max(maxX - minX, maxY - minY);
+  const extent = Math.max(maxX - minX, maxY - minY)
 
   // 1e-6 (0.000001) precision handling for 64 bit float drift
-  const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent);
+  const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent)
 
   // spacing is kept wider than epsilon to group close vertices effectively
   let spacing = epsilon * 10
@@ -103,7 +103,7 @@ const calculatePath2Metrics = (geometry) => {
     spacing *= Math.sqrt(totalCells / Number.MAX_SAFE_INTEGER) * 1.001
   }
 
-  return { epsilon, spacing, minX, maxX, minY, maxY };
+  return { epsilon, spacing, minX, maxX, minY, maxY }
 }
 
 /*
@@ -117,15 +117,15 @@ const calculatePath3Metrics = (geometry) => {
   const vertices = path3.toVertices(geometry)
   for (let i = 0; i < vertices.length; i += 1) {
     const v = vertices[i]
-    const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x;
-    const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y;
-    const z = v[2]; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x
+    const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y
+    const z = v[2]; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z
   }
 
   const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ)
 
   // 1e-6 (0.000001) precision handling for 64 bit float drift
-  const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent);
+  const epsilon = Math.max(extent * 1e-6, Number.EPSILON * extent)
 
   // spacing is kept wider than epsilon to group close vertices effectively
   let spacing = epsilon * 10
@@ -151,9 +151,9 @@ const calculateSliceMetrics = (geometry) => {
     const contour = contours[c]
     for (let i = 0; i < contour.length; i += 1) {
       const v = contour[i]
-      const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x;
-      const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y;
-      const z = v[2]; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+      const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x
+      const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y
+      const z = v[2]; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z
     }
   }
 

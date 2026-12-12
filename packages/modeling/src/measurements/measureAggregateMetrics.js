@@ -1,5 +1,3 @@
-import { flatten } from '../utils/flatten.js'
-
 import { measureAggregateBoundingBox } from './measureAggregateBoundingBox.js'
 
 /**
