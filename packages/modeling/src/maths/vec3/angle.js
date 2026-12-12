@@ -15,9 +15,13 @@ export const angle = (a, b) => {
   const bx = b[0]
   const by = b[1]
   const bz = b[2]
-  const mag1 = Math.sqrt(ax * ax + ay * ay + az * az)
-  const mag2 = Math.sqrt(bx * bx + by * by + bz * bz)
-  const mag = mag1 * mag2
-  const cosine = mag && dot(a, b) / mag
-  return Math.acos(Math.min(Math.max(cosine, -1), 1))
+
+  const cx = ay * bz - az * by
+  const cy = az * bx - ax * bz
+  const cz = ax * by - ay * bx
+
+  const cross = Math.hypot(cx, cy, cz)
+  const dot = ax * bx + ay * by + az * bz
+
+  return Math.atan2(cross, dot)
 }

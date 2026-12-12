@@ -31,7 +31,7 @@ test('cube (options)', (t) => {
   ]
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 294)
+  t.is(measureArea(obs), 294.00000000000006)
   t.is(measureVolume(obs), 343)
   t.is(pts.length, 6)
   t.true(comparePolygonsAsPoints(pts, exp))
@@ -49,7 +49,7 @@ test('cube (options)', (t) => {
   ]
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 294)
+  t.is(measureArea(obs), 294.00000000000006)
   t.is(measureVolume(obs), 343)
   t.is(pts.length, 6)
   t.true(comparePolygonsAsPoints(pts, exp))

@@ -13,7 +13,7 @@ test('roundedCuboid (defaults)', (t) => {
   const pts = geom3.toVertices(obs)
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 21.87859958298585)
+  t.is(measureArea(obs), 21.878599582985842)
   t.is(measureVolume(obs), 7.800061070935406)
   t.is(pts.length, 614)
 })

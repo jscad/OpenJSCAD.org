@@ -1,6 +1,3 @@
-import * as mat4 from '../maths/mat4/index.js'
-import * as vec3 from '../maths/vec3/index.js'
-
 import * as geom3 from '../geometries/geom3/index.js'
 
 import { polyhedron } from './polyhedron.js'
@@ -27,111 +24,99 @@ export const geodesicSphere = (options = {}) => {
   if (!isGTE(radius, 0)) throw new Error('radius must be positive')
   if (!isGTE(frequency, 6)) throw new Error('frequency must be six or more')
 
-  // if radius is zero return empty geometry
   if (radius === 0) return geom3.create()
 
-  // adjust the frequency to base 6
   frequency = Math.floor(frequency / 6)
 
-  const ci = [ // hard-coded data of icosahedron (20 faces, all triangles)
-    [0.850651, 0.000000, -0.525731],
-    [0.850651, -0.000000, 0.525731],
-    [-0.850651, -0.000000, 0.525731],
-    [-0.850651, 0.000000, -0.525731],
-    [0.000000, -0.525731, 0.850651],
-    [0.000000, 0.525731, 0.850651],
-    [0.000000, 0.525731, -0.850651],
-    [0.000000, -0.525731, -0.850651],
-    [-0.525731, -0.850651, -0.000000],
-    [0.525731, -0.850651, -0.000000],
-    [0.525731, 0.850651, 0.000000],
-    [-0.525731, 0.850651, 0.000000]]
+  // Unit icosahedron vertices (golden ratio)
+  const t = (1 + Math.sqrt(5)) / 2
+  const len = Math.hypot(1, t)
+  const a = 1 / len
+  const b = t / len
 
-  const ti = [[0, 9, 1], [1, 10, 0], [6, 7, 0], [10, 6, 0], [7, 9, 0], [5, 1, 4], [4, 1, 9], [5, 10, 1], [2, 8, 3], [3, 11, 2], [2, 5, 4],
-    [4, 8, 2], [2, 11, 5], [3, 7, 6], [6, 11, 3], [8, 7, 3], [9, 8, 4], [11, 10, 5], [10, 11, 6], [8, 9, 7]]
+  // Coordinates of Icosahedron
+  const ci = [
+    [b, 0, -a], [b, 0, a], [-b, 0, a], [-b, 0, -a],
+    [0, -a, b], [0, a, b], [0, a, -b], [0, -a, -b],
+    [-a, -b, 0], [a, -b, 0], [a, b, 0], [-a, b, 0]
+  ]
 
-  const geodesicSubDivide = (p, frequency, offset) => {
-    const p1 = p[0]
-    const p2 = p[1]
-    const p3 = p[2]
-    let n = offset
-    const c = []
-    const f = []
+  // Triangles of Icosahedron (inward winding)
+  const ti = [
+   [0, 9, 1], [1, 10, 0], [6, 7, 0], [10, 6, 0],
+   [7, 9, 0], [5, 1, 4], [4, 1, 9], [5, 10, 1],
+   [2, 8, 3], [3, 11, 2], [2, 5, 4], [4, 8, 2],
+   [2, 11, 5], [3, 7, 6], [6, 11, 3], [8, 7, 3],
+   [9, 8, 4], [11, 10, 5], [10, 11, 6], [8, 9, 7]
+  ]
 
-    //           p3
-    //           /\
-    //          /__\     frequency = 3
-    //      i  /\  /\
-    //        /__\/__\       total triangles = 9 (frequency*frequency)
-    //       /\  /\  /\
-    //     0/__\/__\/__\
-    //    p1 0   j      p2
+  const vertices = []
+  const faces = []
+  const vertexMap = new Map()
 
+  // Deduplicate shared edge/corner vertices on the unit sphere
+  const SNAP = 1e5
+  const STRIDE = 200003
+  const addVertex = (p1, p2, p3, u, v, w) => {
+    const [p1x, p1y, p1z] = p1
+    const [p2x, p2y, p2z] = p2
+    const [p3x, p3y, p3z] = p3
+
+    // Project barycentric point onto unit sphere first (scale-invariant)
+    let x = p1x * u + p2x * v + p3x * w
+    let y = p1y * u + p2y * v + p3y * w
+    let z = p1z * u + p2z * v + p3z * w
+    const invLen = 1 / Math.hypot(x, y, z)
+    x *= invLen
+    y *= invLen
+    z *= invLen
+
+    // Quantized integer key on unit sphere [-1, 1] -> safe within 53-bit integer range
+    const qx = Math.round((x + 1) * SNAP)
+    const qy = Math.round((y + 1) * SNAP)
+    const qz = Math.round((z + 1) * SNAP)
+    const key = (qx * STRIDE + qy) * STRIDE + qz
+
+    let idx = vertexMap.get(key)
+    if (idx === undefined) {
+      idx = vertices.length
+      vertices.push([x * radius, y * radius, z * radius])
+      vertexMap.set(key, idx)
+    }
+    return idx
+  }
+
+  // Subdivide each of the 20 base icosahedron faces into frequency^2 triangles.
+  // Vertices are generated on a triangular barycentric grid (u + v + w = frequency)
+  // from p1-p2 (row i = 0) up to apex p3 (row i = frequency), then stitched into
+  // upward and downward-pointing triangles preserving inward winding.
+  for (let f = 0; f < ti.length; f++) {
+    const [i1, i2, i3] = ti[f]
+    const p1 = ci[i1]
+    const p2 = ci[i2]
+    const p3 = ci[i3]
+
+    // Subdivide triangle into a grid of vertex indices
+    const grid = []
+    for (let i = 0; i <= frequency; i++) {
+      const row = []
+      for (let j = 0; j <= frequency - i; j++) {
+        row.push(addVertex(p1, p2, p3, frequency - i - j, j, i))
+      }
+      grid.push(row)
+    }
+
+    // Connect grid vertices into triangles
     for (let i = 0; i < frequency; i++) {
       for (let j = 0; j < frequency - i; j++) {
-        const t0 = i / frequency
-        const t1 = (i + 1) / frequency
-        const s0 = j / (frequency - i)
-        const s1 = (j + 1) / (frequency - i)
-        const s2 = frequency - i - 1 ? j / (frequency - i - 1) : 1
-        const q = []
-
-        q[0] = mix3(mix3(p1, p2, s0), p3, t0)
-        q[1] = mix3(mix3(p1, p2, s1), p3, t0)
-        q[2] = mix3(mix3(p1, p2, s2), p3, t1)
-
-        // -- normalize
-        for (let k = 0; k < 3; k++) {
-          const r = vec3.length(q[k])
-          for (let l = 0; l < 3; l++) {
-            q[k][l] /= r
-          }
-        }
-        c.push(q[0], q[1], q[2])
-        f.push([n, n + 1, n + 2]); n += 3
-
+        faces.push([grid[i][j], grid[i][j + 1], grid[i + 1][j]])
         if (j < frequency - i - 1) {
-          const s3 = frequency - i - 1 ? (j + 1) / (frequency - i - 1) : 1
-          q[0] = mix3(mix3(p1, p2, s1), p3, t0)
-          q[1] = mix3(mix3(p1, p2, s3), p3, t1)
-          q[2] = mix3(mix3(p1, p2, s2), p3, t1)
-
-          // -- normalize
-          for (let k = 0; k < 3; k++) {
-            const r = vec3.length(q[k])
-            for (let l = 0; l < 3; l++) {
-              q[k][l] /= r
-            }
-          }
-          c.push(q[0], q[1], q[2])
-          f.push([n, n + 1, n + 2]); n += 3
+          faces.push([grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]])
         }
       }
     }
-    return { vertices: c, triangles: f, offset: n }
   }
 
-  const mix3 = (a, b, f) => {
-    const _f = 1 - f
-    const c = []
-    for (let i = 0; i < 3; i++) {
-      c[i] = a[i] * _f + b[i] * f
-    }
-    return c
-  }
-
-  let vertices = []
-  let faces = []
-  let offset = 0
-
-  for (let i = 0; i < ti.length; i++) {
-    const g = geodesicSubDivide([ci[ti[i][0]], ci[ti[i][1]], ci[ti[i][2]]], frequency, offset)
-    vertices = vertices.concat(g.vertices)
-    faces = faces.concat(g.triangles)
-    offset = g.offset
-  }
-
-  let geometry = polyhedron({ points: vertices, faces: faces, orientation: 'inward' })
-  if (radius !== 1) geometry = geom3.transform(mat4.fromScaling(mat4.create(), [radius, radius, radius]), geometry)
-  return geometry
+  return polyhedron({ points: vertices, faces: faces, orientation: 'inward' })
 }
+

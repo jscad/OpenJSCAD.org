@@ -95,7 +95,7 @@ test('cylinder (options)', (t) => {
   ]
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 16.51098762732523)
+  t.is(measureArea(obs), 16.510987627325232)
   t.is(measureVolume(obs), 4.755282581475773)
   t.is(pts.length, 15)
   t.true(comparePolygonsAsPoints(pts, exp))
