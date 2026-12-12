@@ -1,3 +1,4 @@
+/// <reference path="../global.d.ts" />
 export * as colors from './colors'
 export * as curves from './curves'
 export * as geometries from './geometries'

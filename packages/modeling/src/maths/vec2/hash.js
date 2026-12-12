@@ -5,7 +5,7 @@
  * Two points produce the exact same hash if and only if they fall into the exact same grid cell.
  *
  * @param {Vec2} vector - vector to hash
- * @param {Object} metrics - metrics with epsilon, minX, minY
+ * @param {Metrics} metrics - metrics with epsilon, minX, minY
  * @returns {Number} hash
  * @alias module:modeling/maths/vec2.hash
  */
