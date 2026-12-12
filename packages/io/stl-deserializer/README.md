@@ -44,6 +44,12 @@ const geometry = stlDeserializer.deserialize({output: 'geometry', filename: 'fil
 
 ```
 
+The deserializer reads ASCII and binary STL. `splitSolids` (default `true`)
+applies to ASCII: an ASCII file may hold several solids, and the result then
+holds one geometry per solid. Set `splitSolids: false` to get one geometry for
+the whole file. A binary file carries no solid boundary, so it always returns
+one geometry, whatever the option says.
+
 ## Contributing
 
 The various JSCAD packages and all source code are part of the JSCAD Organization, and maintained by a group of volunteers.
