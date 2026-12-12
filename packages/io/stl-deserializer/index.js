@@ -26,6 +26,7 @@ const packageVersion = require('./package.json').version
  * @param {string} [options.version='0.0.0'] - version number to add to the metadata
  * @param {boolean} [options.addMetadata=true] - toggle injection of metadata at the start of the script
  * @param {string} [options.output='script'] - either 'script' or 'geometry' to set desired output
+ * @param {boolean} [options.splitSolids=true] - ASCII only: true returns one geometry per solid, false returns one geometry for the whole file
  * @param {string} input - stl data
  * @return {[objects]|string} a list of objects (geometry) or a string (script)
  * @alias module:io/stl-deserializer.deserialize
@@ -35,13 +36,14 @@ const deserialize = (options, stl) => {
     filename: 'stl',
     version: packageVersion,
     addMetaData: true,
-    output: 'script'
+    output: 'script',
+    splitSolids: true
   }
   options = Object.assign({}, defaults, options)
 
   options && options.statusCallback && options.statusCallback({ progress: 0 })
 
-  const { filename, version, output, addMetaData } = options
+  const { filename, version, output, addMetaData, splitSolids } = options
 
   // if provided an ArrayBuffer then convert to String
   stl = isBuffer(stl) ? bufferToBinaryString(stl) : stl
@@ -59,7 +61,7 @@ const deserialize = (options, stl) => {
   const elementFormatter = output === 'script' ? elementFormatterJscad : elementFormatterObject
   const outputFormatter = output === 'script' ? formatAsJscad : formatAsCsg
 
-  const result = outputFormatter(deserializer(stl, filename, version, elementFormatter), addMetaData, version, filename)
+  const result = outputFormatter(deserializer(stl, filename, version, elementFormatter, splitSolids), addMetaData, version, filename)
 
   options && options.statusCallback && options.statusCallback({ progress: 100 })
   return result
@@ -273,14 +275,15 @@ const deserializeBinarySTL = (stl, filename, version, elementFormatter) => {
   return [elementFormatter({ vertices, triangles, normals, colors, index: 1 })]
 }
 
-const deserializeAsciiSTL = (stl, filename, version, elementFormatter) => {
+const deserializeAsciiSTL = (stl, filename, version, elementFormatter, splitSolids = true) => {
   // console.log('***** deserializeAscii: '+stl.length)
   let converted = 0
 
   // -- Find all models
   const objects = stl.split('endsolid')
   const elements = []
-  for (let o = 1; o < objects.length; o++) {
+  const merged = { vertices: [], triangles: [], colors: [] }
+  for (let o = 0; o < objects.length - 1; o++) {
     // -- Translation: a non-greedy regex for facet {...} endloop pattern
     const patt = /\bfacet[\s\S]*?endloop/mgi
     const vertices = []
@@ -290,7 +293,7 @@ const deserializeAsciiSTL = (stl, filename, version, elementFormatter) => {
     let vertexIndex = 0
     let err = 0
 
-    const match = stl.match(patt)
+    const match = objects[o].match(patt)
     if (match == null) continue
     for (let i = 0; i < match.length; i++) {
       // -- 1 normal with 3 numbers, 3 different vertex objects each with 3 numbers:
@@ -350,8 +353,28 @@ const deserializeAsciiSTL = (stl, filename, version, elementFormatter) => {
       // FIXME: this used to be added to the output script, which makes more sense
     }
 
+    if (splitSolids) {
+      elements.push(
+        elementFormatter({ vertices, triangles, colors, index: o + 1 })
+      )
+    } else {
+      // one geometry for the file: join the solids, move the face indices
+      const offset = merged.vertices.length
+      merged.vertices.push(...vertices)
+      merged.colors.push(...colors)
+      for (let i = 0; i < triangles.length; i++) {
+        merged.triangles.push([
+          triangles[i][0] + offset,
+          triangles[i][1] + offset,
+          triangles[i][2] + offset
+        ])
+      }
+    }
+  }
+
+  if (!splitSolids && merged.triangles.length) {
     elements.push(
-      elementFormatter({ vertices, triangles, colors, index: o })
+      elementFormatter({ vertices: merged.vertices, triangles: merged.triangles, colors: merged.colors, index: 1 })
     )
   }
 
