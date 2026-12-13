@@ -117,8 +117,8 @@ const calculatePath3Metrics = (geometry) => {
   const vertices = path3.toVertices(geometry)
   for (let i = 0; i < vertices.length; i += 1) {
     const v = vertices[i]
-    const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x
-    const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y
+    const x = v[0]; if (x < minX) minX = x; if (x > maxX) maxX = x
+    const y = v[1]; if (y < minY) minY = y; if (y > maxY) maxY = y
     const z = v[2]; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z
   }
 
@@ -151,8 +151,8 @@ const calculateSliceMetrics = (geometry) => {
     const contour = contours[c]
     for (let i = 0; i < contour.length; i += 1) {
       const v = contour[i]
-      const x = p[0]; if (x < minX) minX = x; if (x > maxX) maxX = x
-      const y = p[1]; if (y < minY) minY = y; if (y > maxY) maxY = y
+      const x = v[0]; if (x < minX) minX = x; if (x > maxX) maxX = x
+      const y = v[1]; if (y < minY) minY = y; if (y > maxY) maxY = y
       const z = v[2]; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z
     }
   }
