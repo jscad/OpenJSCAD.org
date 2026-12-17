@@ -7,11 +7,11 @@ const extrudeLinearGeom2 = require('./extrudeLinearGeom2')
 const extrudeLinearPath2 = require('./extrudeLinearPath2')
 
 /**
- * Extrude the given geometry in an upward linear direction using the given options.
+ * Extrude the given geometry from Z = 0 to Z = height.
  * Accepts path2 or geom2 objects as input. Paths must be closed.
  *
  * @param {Object} options - options for extrude
- * @param {Number} [options.height=1] the height of the extrusion
+ * @param {Number} [options.height=1] the signed height of the extrusion; negative values extrude in the negative Z direction
  * @param {Number} [options.twistAngle=0] the final rotation (RADIANS) about the origin of the shape (if any)
  * @param {Integer} [options.twistSteps=1] the resolution of the twist about the axis (if any)
  * @param {...Object} objects - the geometries to extrude
@@ -20,6 +20,10 @@ const extrudeLinearPath2 = require('./extrudeLinearPath2')
  *
  * @example
  * let myshape = extrudeLinear({height: 10}, rectangle({size: [20, 25]}))
+ *
+ * @example
+ * // Center a 10-unit extrusion around Z = 0.
+ * const centered = translateZ(-5, extrudeLinear({height: 10}, rectangle({size: [20, 25]})))
  */
 const extrudeLinear = (options, ...objects) => {
   const defaults = {
