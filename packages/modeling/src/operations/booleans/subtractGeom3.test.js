@@ -4,11 +4,14 @@ const { comparePolygonsAsPoints } = require('../../../test/helpers')
 
 const { geom3 } = require('../../geometries')
 
+const { measureBoundingBox, measureVolume } = require('../../measurements')
+
 const { sphere, cuboid } = require('../../primitives')
 
 const { subtract } = require('./index')
 
 const { center } = require('../transforms/center')
+const { translate } = require('../transforms/translate')
 
 test('subtract: subtract of one or more geom3 objects produces expected geometry', (t) => {
   const geometry1 = sphere({ radius: 2, segments: 8 })
@@ -106,4 +109,20 @@ test('subtract: subtract of one or more geom3 objects produces expected geometry
   obs = geom3.toPoints(result4)
   t.notThrows(() => geom3.validate(result4))
   t.is(obs.length, 0)
+})
+
+test('subtract: subtract of several geom3 objects equals subtracting them one at a time', (t) => {
+  const minuend = cuboid({ size: [20, 6, 6] })
+  const apart1 = translate([-6, 0, 0], sphere({ radius: 1.5, segments: 12 }))
+  const apart2 = translate([6, 0, 0], sphere({ radius: 1.5, segments: 12 }))
+  const overlapping1 = translate([0, 0, 0], sphere({ radius: 2, segments: 12 }))
+  const overlapping2 = translate([1, 0, 0], sphere({ radius: 2, segments: 12 }))
+  const outside = translate([40, 0, 0], sphere({ radius: 1, segments: 12 }))
+
+  const subtrahends = [apart1, overlapping1, outside, overlapping2, apart2]
+  const expected = subtrahends.reduce((geometry, subtrahend) => subtract(geometry, subtrahend), minuend)
+  const result = subtract(minuend, ...subtrahends)
+
+  t.is(measureVolume(result), measureVolume(expected))
+  t.deepEqual(measureBoundingBox(result), measureBoundingBox(expected))
 })
