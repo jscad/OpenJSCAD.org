@@ -1,12 +1,12 @@
 import test from 'ava'
 
-import { geom3 } from '../../geometries/index.js'
+import { geom2, geom3 } from '../../geometries/index.js'
 
 import { measureArea, measureVolume } from '../../measurements/index.js'
 
-import { cube, torus } from '../../primitives/index.js'
+import { cube, square, torus } from '../../primitives/index.js'
 
-import { scission, union } from './index.js'
+import { scission, subtract, union } from './index.js'
 
 test('scission: scission of one or more geom3 objects produces expected geometry', (t) => {
   const geometry1 = geom3.create()
@@ -54,4 +54,83 @@ test('scission: scission of complex geom3 produces expected geometry', (t) => {
 
   t.is(rc1, 256)
   t.is(rc2, 256)
+})
+
+test('scission: scission of one or more geom2 objects produces expected geometry', (t) => {
+  const geometry1 = geom2.create()
+  const geometry2 = square({ size: 5 })
+  const geometry3 = square({ size: 5, center: [10.0, 10.0] })
+
+  // scission of one empty object
+  const result1 = scission(geometry1)
+  t.is(result1.length, 0)
+
+  // scission of single solid object
+  const result2 = scission(geometry2)
+  t.is(result2.length, 1)
+  t.notThrows(() => geom2.validate(result2[0]))
+  t.is(measureArea(result2[0]), 25)
+
+  // scission of three objects
+  const result3 = scission(geometry1, geometry2, geometry3)
+  t.is(result3.length, 3)
+  t.is(result3[0].length, 0)
+  t.is(result3[1].length, 1)
+  t.notThrows(() => geom2.validate(result3[1][0]))
+  t.is(result3[2].length, 1)
+  t.notThrows(() => geom2.validate(result3[2][0]))
+})
+
+test('scission: scission of complex geom2 with holes and nested islands produces expected geometry', (t) => {
+  // Outer ring: 40x40 square (area 1600) with 20x20 hole (area 400) => net area 1200
+  const outerRing = subtract(square({ size: 40 }), square({ size: 20 }))
+  // Inner island sitting inside the outer ring's hole: 10x10 square (area 100)
+  const innerIsland = square({ size: 10 })
+  // Separate distant ring: 20x20 square (area 400) with 10x10 hole (area 100) => net area 300
+  const distantRing = subtract(
+    square({ size: 20, center: [60.0, 0.0] }),
+    square({ size: 10, center: [60.0, 0.0] })
+  )
+
+  const combined = union(outerRing, innerIsland, distantRing)
+  const pieces = scission(combined)
+
+  t.is(pieces.length, 3)
+  for (const piece of pieces) {
+    t.notThrows(() => geom2.validate(piece))
+  }
+
+  const areas = pieces.map((p) => Math.round(measureArea(p))).sort((a, b) => a - b)
+  t.deepEqual(areas, [100, 300, 1200])
+})
+
+test('scission: scission of geom2 handles touching vertices and collinear points', (t) => {
+  // Two squares touching at a single shared corner, with extra collinear vertices along edges
+  const sq1 = geom2.create([
+    [
+      [0.0, 0.0],
+      [2.5, 0.0],
+      [5.0, 0.0],
+      [5.0, 2.5],
+      [5.0, 5.0],
+      [0.0, 5.0]
+    ]
+  ])
+  const sq2 = geom2.create([
+    [
+      [5.0, 5.0],
+      [10.0, 5.0],
+      [10.0, 10.0],
+      [5.0, 10.0]
+    ]
+  ])
+
+  const combined = geom2.create([...geom2.toOutlines(sq1), ...geom2.toOutlines(sq2)])
+  const pieces = scission(combined)
+
+  t.is(pieces.length, 2)
+  t.notThrows(() => geom2.validate(pieces[0]))
+  t.notThrows(() => geom2.validate(pieces[1]))
+  t.is(measureArea(pieces[0]), 25)
+  t.is(measureArea(pieces[1]), 25)
 })
