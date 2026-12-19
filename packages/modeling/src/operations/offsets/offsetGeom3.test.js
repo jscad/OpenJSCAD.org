@@ -66,7 +66,7 @@ test('offset: offset of a geom3 produces expected changes to polygons', (t) => {
   t.notThrows.skip(() => geom3.validate(obs2))
   t.is(measureArea(obs), 3178.8059464475555)
   t.is(measureVolume(obs), 13504.574121271067)
-  t.is(pts2.length, 864)
+  t.is(pts2.length, 861)
 })
 
 test('offsetGeom3: offset completes properly, issue 876', (t) => {
@@ -91,6 +91,6 @@ test('offsetGeom3: offset completes properly, issue 876', (t) => {
 
   const obs = offset({ delta: 1.3, corners: 'round', segments: 12 }, sub)
   t.notThrows.skip(() => geom3.validate(obs))
-  t.is(measureArea(obs), 524.9674756919702)
-  t.is(measureVolume(obs), 604.0599468042326)
+  t.is(measureArea(obs), 524.9674784760235)
+  t.is(measureVolume(obs), 604.0599266967433)
 })

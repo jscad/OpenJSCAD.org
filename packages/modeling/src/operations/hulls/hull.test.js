@@ -274,7 +274,7 @@ test('hull (multiple, geom3)', (t) => {
   ]
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 145.59502802663923)
+  t.is(measureArea(obs), 145.5950280266392)
   t.is(measureVolume(obs), 112.49999999999999)
   t.is(pts.length, 12)
   t.true(comparePolygonsAsPoints(pts, exp))

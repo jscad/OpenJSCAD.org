@@ -1,7 +1,7 @@
 import * as geom2 from '../../geometries/geom2/index.js'
 
 import { hullPoints2 } from './hullPoints2.js'
-import { toUniquePoints } from './toUniquePoints.js'
+import { toUniquePoints } from './toUniquePoints2D.js'
 
 /*
  * Create a convex hull of the given geom2 geometries.
@@ -15,10 +15,10 @@ export const hullGeom2 = (geometries) => {
   // extract the unique points from the geometries
   const unique = toUniquePoints(geometries)
 
-  const hullPoints = hullPoints2(unique)
-
   // NOTE: more than three points are required to create a new geometry
-  if (hullPoints.length < 3) return geom2.create()
+  if (unique.length < 3) return geom2.create()
+
+  const hullPoints = hullPoints2(unique)
 
   // assemble a new geometry from the list of points
   return geom2.create([hullPoints])

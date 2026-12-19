@@ -43,8 +43,8 @@ test('geodesicSphere (options)', (t) => {
   ]
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 239.3635345818432)
-  t.is(measureVolume(obs), 317.0188387650327)
+  t.is(measureArea(obs), 239.36353458184843)
+  t.is(measureVolume(obs), 317.01883876505116)
   t.is(pts.length, 20)
   t.true(comparePolygonsAsPoints(pts, exp))
 
@@ -52,9 +52,9 @@ test('geodesicSphere (options)', (t) => {
   obs = geodesicSphere({ radius: 5, frequency: 18 })
   pts = geom3.toVertices(obs)
 
-  t.notThrows.skip(() => geom3.validate(obs))
-  t.is(measureArea(obs), 303.76605423529395)
-  t.is(measureVolume(obs), 492.6739732379337)
+  t.notThrows(() => geom3.validate(obs))
+  t.is(measureArea(obs), 303.76605423529514)
+  t.is(measureVolume(obs), 492.67397323793796)
   t.is(pts.length, 180)
 })
 

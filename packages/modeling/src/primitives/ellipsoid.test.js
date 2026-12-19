@@ -13,7 +13,7 @@ test('ellipsoid (defaults)', (t) => {
   const pts = geom3.toVertices(obs)
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 12.465694088650583)
+  t.is(measureArea(obs), 12.465694088650585)
   t.is(measureVolume(obs), 4.121941740785839)
   t.is(pts.length, 512)
 })
@@ -154,7 +154,7 @@ test('ellipsoid (options)', (t) => {
   obs = ellipsoid({ segments: 8 })
   pts = geom3.toVertices(obs)
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 11.013439076647456)
+  t.is(measureArea(obs), 11.013439076647458)
   t.is(measureVolume(obs), 3.2189514164974597)
   t.is(pts.length, 32)
 
@@ -212,7 +212,7 @@ test('ellipsoid (options)', (t) => {
   ]
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 11.013439076647467)
+  t.is(measureArea(obs), 11.013439076647463)
   t.is(measureVolume(obs), 3.218951416497485)
   t.is(pts.length, 32)
   t.true(comparePolygonsAsPoints(pts, exp))

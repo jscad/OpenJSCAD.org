@@ -207,7 +207,7 @@ test('cylinderElliptic (options)', (t) => {
   ]
 
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 24.025659003016692)
+  t.is(measureArea(obs), 24.02565900301669)
   t.is(measureVolume(obs), 8.485281374238578)
   t.is(pts.length, 24)
   t.true(comparePolygonsAsPoints(pts, exp))

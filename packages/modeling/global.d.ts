@@ -1,4 +1,8 @@
 // global types
+declare type BoundingBox = import('./src/measurements/types.d.ts').BoundingBox
+declare type BoundingSphere = import('./src/measurements/types.d.ts').BoundingSphere
+declare type Metrics = import('./src/measurements/types.d.ts').Metrics
+
 declare type Geom2 = import('./src/geometries/geom2/type.d.ts').Geom2
 declare type Geom3 = import('./src/geometries/geom3/type.d.ts').Geom3
 declare type Path2 = import('./src/geometries/path2/type.d.ts').Path2
