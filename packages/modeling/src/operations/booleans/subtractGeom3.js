@@ -10,14 +10,11 @@ import { unionGeom3 } from './unionGeom3.js'
  * @returns {Geom3} new 3D geometry
  */
 export const subtractGeom3 = (geometries) => {
-  let newGeometry = geometries.shift()
+  const newGeometry = geometries.shift()
+  if (geometries.length === 0) return newGeometry
+
   // A - B - C = A - (B + C). Combining the subtrahends first lets non-overlapping ones be
   // merged cheaply, instead of repeatedly clipping the growing minuend against each one.
-  if (geometries.length > 0) {
-    const geometrySub = geometries.length > 1 ? unionGeom3(geometries) : geometries[0]
-    newGeometry = subtractGeom3Sub(newGeometry, geometrySub)
-  }
-
-  newGeometry = retessellate(newGeometry)
-  return newGeometry
+  const geometrySub = unionGeom3(geometries)
+  return retessellate(subtractGeom3Sub(newGeometry, geometrySub))
 }

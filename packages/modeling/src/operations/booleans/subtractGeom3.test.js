@@ -118,6 +118,11 @@ test('subtract: subtract of one or more geom3 objects produces expected geometry
   t.is(obs.length, 0)
 })
 
+test('subtract: a single geom3 is returned unchanged', (t) => {
+  const geometry = cuboid()
+  t.is(subtract(geometry), geometry)
+})
+
 test('subtract: subtract of several geom3 objects equals subtracting them one at a time', (t) => {
   const minuend = cuboid({ size: [20, 6, 6] })
   const apart1 = translate([-6, 0, 0], sphere({ radius: 1.5, segments: 12 }))
