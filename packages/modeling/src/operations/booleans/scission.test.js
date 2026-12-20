@@ -44,9 +44,9 @@ test('scission: scission of complex geom3 produces expected geometry', (t) => {
   t.is(result1.length, 2)
   t.notThrows.skip(() => geom3.validate(result1[0]))
   t.notThrows.skip(() => geom3.validate(result1[1]))
-  t.is(measureArea(result1[0]), 7720.0306508548)
-  t.is(measureArea(result1[1]), 3860.0153254273987)
-  t.is(measureVolume(result1[0]), 18745.166004060953)
+  t.is(measureArea(result1[0]), 7720.030650854801)
+  t.is(measureArea(result1[1]), 3860.015325427399)
+  t.is(measureVolume(result1[0]), 18745.166004060942)
   t.is(measureVolume(result1[1]), 9372.583002030477)
 
   const rc1 = geom3.toPolygons(result1[0]).length

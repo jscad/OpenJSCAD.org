@@ -1,5 +1,3 @@
-import { flatten } from '../../utils/flatten.js'
-
 import { geom3, poly3 } from '../../geometries/index.js'
 
 import { hullPoints3 } from '../hulls/hullPoints3.js'
