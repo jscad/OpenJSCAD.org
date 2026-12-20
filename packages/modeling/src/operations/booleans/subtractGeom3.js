@@ -13,10 +13,10 @@ export const subtractGeom3 = (geometries) => {
   let newGeometry = geometries.shift()
   // A - B - C = A - (B + C). Combining the subtrahends first lets non-overlapping ones be
   // merged cheaply, instead of repeatedly clipping the growing minuend against each one.
-  if (geometries.length > 1) geometries = [unionGeom3(geometries)]
-  geometries.forEach((geometry) => {
-    newGeometry = subtractGeom3Sub(newGeometry, geometry)
-  })
+  if (geometries.length > 0) {
+    const geometrySub = geometries.length > 1 ? unionGeom3(geometries) : geometries[0]
+    newGeometry = subtractGeom3Sub(newGeometry, geometrySub)
+  }
 
   newGeometry = retessellate(newGeometry)
   return newGeometry
