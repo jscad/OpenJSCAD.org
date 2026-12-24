@@ -42,3 +42,15 @@ test('polyhedron (points and faces)', (t) => {
   t.deepEqual(pts.length, 6)
   t.true(comparePolygonsAsPoints(pts, exp))
 })
+
+test('polyhedron (inward orientation does not change the given faces)', (t) => {
+  const points = [[10, 10, 0], [10, -10, 0], [-10, -10, 0], [-10, 10, 0], [0, 0, 10]]
+  const faces = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [1, 0, 3], [2, 1, 3]]
+
+  const obs1 = polyhedron({ points, faces, orientation: 'inward' })
+  t.deepEqual(faces, [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [1, 0, 3], [2, 1, 3]])
+
+  // the same faces can be used again, with the same results
+  const obs2 = polyhedron({ points, faces, orientation: 'inward' })
+  t.deepEqual(geom3.toPoints(obs2), geom3.toPoints(obs1))
+})
