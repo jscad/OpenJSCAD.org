@@ -137,7 +137,9 @@ const extrudeRotateGeom2 = (normAxis, segments, startAngle, angle, overflow, geo
       sliceGeometry = mirrorX(sliceGeometry)
     }
   } else if (maxX <= epsilon && minX < -epsilon) {
-    sliceGeometry = mirrorX(sliceGeometry)
+    // all points are negative
+    sliceGeometry = mirrorX(sliceGeometry) // mirror to positive
+    startAngle += TAU / 2 // and adjust start angle as well
   }
 
   const rotationPerSlice = totalRotation / segments
