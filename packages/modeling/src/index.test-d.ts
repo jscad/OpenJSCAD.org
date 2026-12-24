@@ -1,8 +1,8 @@
 import { expectType, expectNotType, expectError } from 'tsd'
 
-import { geometries } from './'
+import { geometries, modifiers, primitives } from './'
 
-const { geom2 } = geometries
+const { geom2, geom3 } = geometries
 
 expectType(geom2.create())
 expectType<geom2.Geom2>(geom2.create([]))
@@ -24,3 +24,8 @@ expectNotType<
   ]
 )
 
+const cube = primitives.cube()
+expectType<geom3.Geom3>(modifiers.generalize({ triangulate: true }, cube))
+expectType<geom3.Geom3[]>(modifiers.generalize({ snap: true }, cube, cube))
+expectType<geom3.Geom3>(modifiers.snap(cube))
+expectType<geom3.Geom3[]>(modifiers.snap(cube, cube))
