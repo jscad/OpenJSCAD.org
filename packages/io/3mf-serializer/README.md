@@ -50,5 +50,5 @@ Small Note: If editing this README, please conform to the [standard-readme](http
 
 ## License
 
-[The MIT License (MIT)](./LICENSE)
+[The MIT License (MIT)](../../../LICENSE)
 (unless specified otherwise)
