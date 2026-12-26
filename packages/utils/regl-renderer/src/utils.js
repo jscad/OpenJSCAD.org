@@ -1,4 +1,4 @@
-/**
+/*
  * kinda, sorta like a nested object.assign, so that nested object values
  * do not get lost
  * note : this is NOT actually making anything immutable !

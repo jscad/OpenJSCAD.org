@@ -4,9 +4,9 @@ import { boundingBox } from './boundingBox.js'
 
 /*
  * compute diameter of the bounding sphere for the given (geometry) positions
- * @param {vec3} center - the center of the geometry
- * @param {array} positions - the array/typed array of positions.
- * for now loosely based on three.js implementation
+ * @param {Array<number>} center - the center of the geometry
+ * @param {Array<number>|Array<Array<number>>|Float32Array} positions - the array/typed array of positions
+ * @returns {number|null} the radius of the bounding sphere, or null if positions is empty
  */
 export const boundingSphere = (center, positions) => {
   if (positions.length === 0) {
@@ -15,9 +15,9 @@ export const boundingSphere = (center, positions) => {
 
   if (!center) {
     const box = boundingBox(positions)
-    // min & max are the box's min & max
+    // box[0] & box[1] are the box's min & max
     const result = vec3.create()
-    center = vec3.scale(result, vec3.add(result, box.min, box.max), 0.5)
+    center = vec3.scale(result, vec3.add(result, box[0], box[1]), 0.5)
   }
   const nested = (Array.isArray(positions) && Array.isArray(positions[0]))
 

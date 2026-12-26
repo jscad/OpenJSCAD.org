@@ -1,5 +1,5 @@
 
-export const geoArc = (options) => {
+export const makeArcGeometry = (options) => {
   const geo = {
     positions: [],
     cells: [],

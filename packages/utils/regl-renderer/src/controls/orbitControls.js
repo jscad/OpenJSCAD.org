@@ -156,12 +156,15 @@ export const update = ({ controls, camera }, output) => {
 }
 
 /**
-  * compute camera state to rotate the camera
-  * @param {Object} controls the controls data/state
-  * @param {Object} camera the camera data/state
-  * @param {Float} angle value of the angle to rotate
-  * @return {Object} the updated camera data/state
-*/
+ * Compute camera state to rotate the camera
+ *
+ * @param {Object} options - options for rotate
+ * @param {Object} options.controls - the controls data/state
+ * @param {Object} options.camera - the camera data/state
+ * @param {number} [options.speed=1] - the speed of rotate
+ * @param {[number, number]} angle - value of the angle to rotate [theta, phi]
+ * @returns {{ controls: { thetaDelta: number, phiDelta: number }, camera: Object }} the updated camera data/state
+ */
 export const rotate = ({ controls, camera, speed = 1 }, angle) => {
   let {
     thetaDelta,
@@ -183,12 +186,14 @@ export const rotate = ({ controls, camera, speed = 1 }, angle) => {
 }
 
 /**
-  * compute camera state to zoom the camera
-  * @param {Object} controls the controls data/state
-  * @param {Object} camera the camera data/state
-  * @param {Float} zoomDelta value of the zoom
-  * @return {Object} the updated camera data/state
-*/
+ * compute camera state to zoom the camera
+ * @param {Object} options - options for zoom
+ * @param {Object} options.controls - the controls data/state
+ * @param {Object} options.camera - the camera data/state
+ * @param {number} [options.speed=1] - the speed of zoom
+ * @param {number} [zoomDelta=0] - value of the zoom
+ * @returns {{ controls: { scale: number }, camera: Object }} the updated camera data/state
+ */
 export const zoom = ({ controls, camera, speed = 1 }, zoomDelta = 0) => {
   let { scale } = controls
 
@@ -225,12 +230,14 @@ export const zoom = ({ controls, camera, speed = 1 }, zoomDelta = 0) => {
 }
 
 /**
-  * compute camera state to pan the camera
-  * @param {Object} controls the controls data/state
-  * @param {Object} camera the camera data/state
-  * @param {Float} delta value of the raw pan delta
-  * @return {Object} the updated camera data/state
-*/
+ * compute camera state to pan the camera
+ * @param {Object} options - options for pan
+ * @param {Object} options.controls - the controls data/state
+ * @param {Object} options.camera - the camera data/state
+ * @param {number} [options.speed=1] - the speed of pan
+ * @param {[number, number]} delta - value of the raw pan delta
+ * @returns {{ controls: Object, camera: { position: Array<number>, target: Array<number> } }} the updated camera data/state
+ */
 export const pan = ({ controls, camera, speed = 1 }, delta) => {
   const { projection, view, viewport } = camera
   const combinedProjView = mat4.multiply([], projection, view)
@@ -262,13 +269,14 @@ export const pan = ({ controls, camera, speed = 1 }, delta) => {
 }
 
 /**
-  * compute camera state to 'fit' an object on screen
-  * Note1: this is a non optimal but fast & easy implementation
-  * @param {Object} controls the controls data/state
-  * @param {Object} camera the camera data/state
-  * @param {Array} entities - an array of entities (see entitiesFromSolids)
-  * @return {Object} the updated camera data/state
-*/
+ * compute camera state to 'fit' an object on screen
+ * Note1: this is a non optimal but fast & easy implementation
+ * @param {Object} options - options for zoomToFit
+ * @param {Object} options.controls - the controls data/state
+ * @param {Object} options.camera - the camera data/state
+ * @param {Array<Object>} options.entities - an array of entities (see entitiesFromSolids)
+ * @returns {{ controls: Object, camera: Object }} the updated camera data/state
+ */
 export const zoomToFit = ({ controls, camera, entities }) => {
   // our camera.fov is already in radian, no need to convert
   const { zoomToFit } = controls
@@ -303,13 +311,14 @@ export const zoomToFit = ({ controls, camera, entities }) => {
 }
 
 /**
-  * compute controls state to 'reset it' to the given state
-  * Note1: this is a non optimal but fast & easy implementation
-  * @param {Object} controls the controls data/state
-  * @param {Object} camera the camera data/state
-  * @param {Object} desiredState the state to reset the camera to: defaults to default values
-  * @return {Object} the updated camera data/state
-*/
+ * compute controls state to 'reset it' to the given state
+ * Note1: this is a non optimal but fast & easy implementation
+ * @param {Object} options - options for reset
+ * @param {Object} options.controls - the controls data/state
+ * @param {Object} options.camera - the camera data/state
+ * @param {Object} desiredState - the state to reset the camera to: defaults to default values
+ * @returns {{ controls: { thetaDelta: number, phiDelta: number, scale: number }, camera: { position: Array<number>, target: Array<number>, projection: Array<number>, view: Array<number> } }} the updated camera data/state
+ */
 export const reset = ({ controls, camera }, desiredState) => {
   const options = {
     camera: {

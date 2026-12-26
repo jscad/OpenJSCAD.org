@@ -1,6 +1,6 @@
 import mat4 from 'gl-mat4'
 
-export const drawMesh = (regl, params) => {
+export const makeDrawMesh = (regl, params) => {
   const defaults = {
     geometry: undefined
   }
