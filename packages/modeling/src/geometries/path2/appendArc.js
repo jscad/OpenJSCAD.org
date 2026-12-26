@@ -98,7 +98,10 @@ const appendArc = (options, geometry) => {
       yradius = Math.round(yradius * decimals) / decimals
     }
     // F.6.5.2:
-    let multiplier1 = Math.sqrt((xradius * xradius * yradius * yradius - xradius * xradius * startTranslated[1] * startTranslated[1] - yradius * yradius * startTranslated[0] * startTranslated[0]) / (xradius * xradius * startTranslated[1] * startTranslated[1] + yradius * yradius * startTranslated[0] * startTranslated[0]))
+    // NOTE: the numerator can be slightly less than zero if the radii were scaled and rounded above
+    const numerator = xradius * xradius * yradius * yradius - xradius * xradius * startTranslated[1] * startTranslated[1] - yradius * yradius * startTranslated[0] * startTranslated[0]
+    const denominator = xradius * xradius * startTranslated[1] * startTranslated[1] + yradius * yradius * startTranslated[0] * startTranslated[0]
+    let multiplier1 = Math.sqrt(Math.max(0, numerator) / denominator)
     if (sweepFlag === large) multiplier1 = -multiplier1
     const centerTranslated = vec2.fromValues(xradius * startTranslated[1] / yradius, -yradius * startTranslated[0] / xradius)
     vec2.scale(centerTranslated, centerTranslated, multiplier1)
