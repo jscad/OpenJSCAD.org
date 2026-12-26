@@ -6,20 +6,20 @@ import { hueToColorComponent } from './hueToColorComponent.js'
  * Converts HSL color values to RGB color values.
  *
  * @see http://en.wikipedia.org/wiki/HSL_color_space
- * @param {...Number|Array} values - HSL or HSLA color values
- * @return {Array} RGB or RGBA color values
+ * @param {...number|Array<number>} values - HSL or HSLA color values
+ * @returns {Array<number>} RGB or RGBA color values
  * @alias module:modeling/colors.hslToRgb
  *
  * @example
  * let mySphere = colorize(hslToRgb([0.9166666666666666, 1, 0.5]), sphere())
  */
 export const hslToRgb = (...values) => {
-  values = flatten(values)
-  if (values.length < 3) throw new Error('values must contain H, S and L values')
+  const hsl = flatten(values)
+  if (hsl.length < 3) throw new Error('values must contain H, S and L values')
 
-  const h = values[0]
-  const s = values[1]
-  const l = values[2]
+  const h = hsl[0]
+  const s = hsl[1]
+  const l = hsl[2]
 
   let r = l // default is achromatic
   let g = l
@@ -33,9 +33,9 @@ export const hslToRgb = (...values) => {
     b = hueToColorComponent(p, q, h - 1 / 3)
   }
 
-  if (values.length > 3) {
+  if (hsl.length > 3) {
     // add alpha value if provided
-    const a = values[3]
+    const a = hsl[3]
     return [r, g, b, a]
   }
   return [r, g, b]

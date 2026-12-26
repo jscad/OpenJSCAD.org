@@ -12,12 +12,12 @@ import { flatten } from '../utils/flatten.js'
  * let mySphere = colorize(hsvToRgb([0.9166666666666666, 1, 1]), sphere())
  */
 export const hsvToRgb = (...values) => {
-  values = flatten(values)
-  if (values.length < 3) throw new Error('values must contain H, S and V values')
+  const hsv = flatten(values)
+  if (hsv.length < 3) throw new Error('values must contain H, S and V values')
 
-  const h = values[0]
-  const s = values[1]
-  const v = values[2]
+  const h = hsv[0]
+  const s = hsv[1]
+  const v = hsv[2]
 
   let r
   let g
@@ -63,9 +63,9 @@ export const hsvToRgb = (...values) => {
       break
   }
 
-  if (values.length > 3) {
+  if (hsv.length > 3) {
     // add alpha value if provided
-    const a = values[3]
+    const a = hsv[3]
     return [r, g, b, a]
   }
   return [r, g, b]
