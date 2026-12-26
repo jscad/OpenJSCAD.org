@@ -431,3 +431,19 @@ test('deserialize : translate svg with defs using defs to script', (t) => {
   t.is(countOf('scale', obs), 1)
   t.is(countOf('translate', obs), 3)
 })
+
+test('deserialize : translate svg (path: quadratic bezier shorthand) to valid script', (t) => {
+  const pathsOf = (d) => {
+    const svg = `<svg height="500" width="500"><path d="${d}"/></svg>`
+    const obs = deserializer.deserialize({ output: 'script', target: 'path', addMetaData: false }, svg)
+    t.notThrows(() => new Function(obs)) // eslint-disable-line no-new-func
+    return obs.split('\n').filter((line) => line.includes('path2.'))
+  }
+
+  t.is(pathsOf('M 10 80 Q 52.5 10 95 80 T 180 80').length, 3)
+  t.is(pathsOf('M 10 80 q 42.5 -70 85 0 t 85 0').length, 3)
+
+  // without a previous curve of the same type, the first control point is the current point
+  t.deepEqual(pathsOf('M 50 50 T 100 50'), pathsOf('M 50 50 Q 50 50 100 50'))
+  t.deepEqual(pathsOf('M 50 50 S 80 80 100 50'), pathsOf('M 50 50 C 50 50 80 80 100 50'))
+})
