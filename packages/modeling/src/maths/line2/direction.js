@@ -8,7 +8,7 @@ import * as vec2 from '../vec2/index.js'
  * @alias module:modeling/maths/line2.direction
  */
 export const direction = (line) => {
-  const vector = vec2.normal(vec2.create(), line)
+  const vector = vec2.normal(vec2.create(), /** @type {Vec2} */ (/** @type {unknown} */ (line)))
   vec2.negate(vector, vector)
   return vector
 }

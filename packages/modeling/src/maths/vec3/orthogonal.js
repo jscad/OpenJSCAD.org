@@ -12,9 +12,9 @@ import { cross } from './cross.js'
  */
 export const orthogonal = (out, vector) => {
   const bV = abs(create(), vector)
-  const b0 = 0 + ((bV[0] < bV[1]) && (bV[0] < bV[2]))
-  const b1 = 0 + ((bV[1] <= bV[0]) && (bV[1] < bV[2]))
-  const b2 = 0 + ((bV[2] <= bV[0]) && (bV[2] <= bV[1]))
+  const b0 = ((bV[0] < bV[1]) && (bV[0] < bV[2])) ? 1 : 0
+  const b1 = ((bV[1] <= bV[0]) && (bV[1] < bV[2])) ? 1 : 0
+  const b2 = ((bV[2] <= bV[0]) && (bV[2] <= bV[1])) ? 1 : 0
 
   return cross(out, vector, [b0, b1, b2])
 }

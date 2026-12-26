@@ -8,4 +8,4 @@ import * as vec3 from '../vec3/index.js'
  * @return {number} signed distance to point
  * @alias module:modeling/maths/plane.signedDistanceToPoint
  */
-export const signedDistanceToPoint = (plane, point) => vec3.dot(plane, point) - plane[3]
+export const signedDistanceToPoint = (plane, point) => vec3.dot(/** @type {Vec3} */ (/** @type {unknown} */ (plane)), point) - plane[3]

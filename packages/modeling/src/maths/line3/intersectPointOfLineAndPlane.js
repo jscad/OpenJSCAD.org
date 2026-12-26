@@ -13,7 +13,7 @@ import * as vec3 from '../vec3/index.js'
  */
 export const intersectPointOfLineAndPlane = (line, plane) => {
   // plane: plane.normal * p = plane.w
-  const pNormal = plane
+  const pNormal = /** @type {Vec3} */ (/** @type {unknown} */ (plane))
   const pw = plane[3]
 
   const lPoint = line[0]
@@ -22,5 +22,6 @@ export const intersectPointOfLineAndPlane = (line, plane) => {
   // point: p = line.point + labda * line.direction
   const labda = (pw - vec3.dot(pNormal, lPoint)) / vec3.dot(pNormal, lDirection)
 
-  return vec3.add(vec3.create(), lPoint, vec3.scale(vec3.create(), lDirection, labda))
+  const point = vec3.scale(vec3.create(), lDirection, labda)
+  return vec3.add(point, lPoint, point)
 }

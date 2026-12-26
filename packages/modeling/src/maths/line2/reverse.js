@@ -1,8 +1,5 @@
 import * as vec2 from '../vec2/index.js'
 
-import { copy } from './copy.js'
-import { fromValues } from './fromValues.js'
-
 /**
  * Create a new line in the opposite direction as the given.
  *
@@ -12,7 +9,8 @@ import { fromValues } from './fromValues.js'
  * @alias module:modeling/maths/line2.reverse
  */
 export const reverse = (out, line) => {
-  const normal = vec2.negate(vec2.create(), line)
-  const distance = -line[2]
-  return copy(out, fromValues(normal[0], normal[1], distance))
+  out[0] = -line[0]
+  out[1] = -line[1]
+  out[2] = -line[2]
+  return out
 }

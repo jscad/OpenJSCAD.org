@@ -9,7 +9,7 @@ import * as vec2 from '../vec2/index.js'
  * @alias module:modeling/maths/line2.distanceToPoint
  */
 export const distanceToPoint = (line, point) => {
-  let distance = vec2.dot(point, line)
+  let distance = vec2.dot(point, /** @type {Vec2} */ (/** @type {unknown} */ (line)))
   distance = Math.abs(distance - line[2])
   return distance
 }

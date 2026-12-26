@@ -15,13 +15,15 @@ export class OrthonormalFormula {
   constructor (plane) {
     // plane normal is one component
     this.plane = plane
+    const normal = /** @type {Vec3} */ (/** @type {unknown} */ (plane))
     // orthogonal vector to plane normal is one component
-    const rightVector = vec3.orthogonal(vec3.create(), plane)
-    this.v = vec3.normalize(rightVector, vec3.cross(rightVector, plane, rightVector))
+    const rightVector = vec3.orthogonal(vec3.create(), normal)
+    this.v = vec3.normalize(rightVector, vec3.cross(rightVector, normal, rightVector))
     // cross between plane normal and orthogonal vector is one component
-    this.u = vec3.cross(vec3.create(), this.v, plane)
+    this.u = vec3.cross(vec3.create(), this.v, normal)
 
     this.planeOrigin = vec3.scale(vec3.create(), plane, plane[3])
+
     this.basisMap = new Map()
   }
 
@@ -73,10 +75,15 @@ export class OrthonormalFormula {
     if (original) return original
 
     // calculate a new 3D vertex from the orthonormal basis formula
-    const v1 = vec3.scale(vec3.create(), this.u, point[0])
-    const v2 = vec3.scale(vec3.create(), this.v, point[1])
-    const v3 = vec3.add(v1, v1, this.planeOrigin)
-    const v4 = vec3.add(v2, v2, v3)
-    return v4
+    const u = this.u
+    const v = this.v
+    const o = this.planeOrigin
+    const x = point[0]
+    const y = point[1]
+    return [
+      o[0] + x * u[0] + y * v[0],
+      o[1] + x * u[1] + y * v[1],
+      o[2] + x * u[2] + y * v[2]
+    ]
   }
 }

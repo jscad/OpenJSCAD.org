@@ -5,8 +5,8 @@
  *
  * @param {Vec2} point1
  * @param {Vec2} point2
- * @param {Number} y
- * @return {Array} X and Y of interpolated point
+ * @param {number} y
+ * @return {number} X coordinate of interpolated point
  * @alias module:modeling/maths/utils.interpolateBetween2DPointsForY
  */
 export const interpolateBetween2DPointsForY = (point1, point2, y) => {

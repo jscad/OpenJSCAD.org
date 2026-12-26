@@ -18,10 +18,11 @@ import * as vec3 from '../vec3/index.js'
  * @alias module:modeling/maths/plane.fromNormalAndPoint
  */
 export const fromNormalAndPoint = (out, normal, point) => {
+  const outNormal = /** @type {Vec3} */ (/** @type {unknown} */ (out))
   // normalize to out
-  vec3.normalize(out, normal)
+  vec3.normalize(outNormal, normal)
   // calculate distance
-  out[3] = vec3.dot(point, out)
+  out[3] = vec3.dot(point, outNormal)
 
   return out
 }
