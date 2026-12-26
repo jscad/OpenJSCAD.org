@@ -516,3 +516,22 @@ test('deserialize : translate svg with defs using defs to script', (t) => {
   const shape = observed[0]
   t.is(shape.sides.length, 32)
 })
+
+test('deserialize : instantiate svg (path: with bezier shorthand after other commands) to objects', (t) => {
+  const pointsOf = (d) => {
+    const svg = `<svg height="500" width="500"><path d="${d}"/></svg>`
+    const observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, svg)
+    t.is(observed.length, 1)
+    return observed[0].points
+  }
+
+  // without a previous curve of the same type, the first control point is the current point
+  t.deepEqual(pointsOf('M 50 50 S 80 80 100 50'), pointsOf('M 50 50 C 50 50 80 80 100 50'))
+  t.deepEqual(pointsOf('M 50 50 s 30 30 50 0'), pointsOf('M 50 50 C 50 50 80 80 100 50'))
+  t.deepEqual(pointsOf('M 50 50 T 100 50'), pointsOf('M 50 50 Q 50 50 100 50'))
+  t.deepEqual(pointsOf('M 50 50 t 50 0'), pointsOf('M 50 50 Q 50 50 100 50'))
+
+  // a line between the curves
+  t.deepEqual(pointsOf('M 10 10 C 20 30 30 30 40 10 L 60 10 S 80 30 90 10'), pointsOf('M 10 10 C 20 30 30 30 40 10 L 60 10 C 60 10 80 30 90 10'))
+  t.deepEqual(pointsOf('M 10 10 Q 20 30 30 10 L 60 10 T 90 10'), pointsOf('M 10 10 Q 20 30 30 10 L 60 10 Q 60 10 90 10'))
+})

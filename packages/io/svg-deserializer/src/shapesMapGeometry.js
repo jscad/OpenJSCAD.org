@@ -212,6 +212,10 @@ const expandPath = (obj, svgUnitsPmm, svgUnitsX, svgUnitsY, svgUnitsV, svgGroups
   for (let j = 0; j < obj.commands.length; j++) {
     const co = obj.commands[j]
     const pts = co.p
+    // the first control point of a shorthand is the current point, unless the previous command is a curve of the same type (cf SVG spec 8.3.6)
+    const previous = j > 0 ? obj.commands[j - 1].c : ''
+    if (!/[cs]/i.test(previous)) { bx = cx; by = cy }
+    if (!/[qt]/i.test(previous)) { qx = cx; qy = cy }
     let i = 0
     switch (co.c) {
       case 'm': // relative move to X,Y
