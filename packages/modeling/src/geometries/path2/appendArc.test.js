@@ -61,10 +61,11 @@ test('appendArc: appending to a path produces a new path', (t) => {
   t.is(pts.length, 6)
   t.true(comparePoints(pts, exp))
 
-  // test small arc between far points
+  // test small arc between far points, the radius is scaled up to reach the endpoint
   obs = appendArc({ endpoint: [120, -220], radius: [5, -5] }, p2)
   pts = toPoints(obs)
-  t.is(pts.length, 2)
+  t.is(pts.length, 10)
+  t.deepEqual(pts[pts.length - 1], [120, -220])
 })
 
 test('appendArc: appending to a path produces exact endpoint', (t) => {
@@ -81,4 +82,20 @@ test('appendArc: appending to a path produces exact endpoint', (t) => {
   const pts = toPoints(p1)
 
   t.deepEqual(pts[pts.length - 1], endpoint)
+})
+
+test('appendArc: radius too small for the endpoint produces half of a circle', (t) => {
+  // see F.6.6 in https://www.w3.org/TR/SVG/implnote.html#ArcCorrectionOutOfRangeRadii
+  for (let i = 0; i < 72; i++) {
+    const angle = i / 72 * TAU
+    const endpoint = [1.0012 * Math.cos(angle), 1.0012 * Math.sin(angle)]
+    const center = [endpoint[0] / 2, endpoint[1] / 2]
+
+    const p1 = appendArc({ endpoint, radius: [0.5, 0.5], segments: 32 }, fromPoints({}, [[0, 0]]))
+
+    const pts = toPoints(p1)
+    t.true(pts.length >= 16)
+    t.deepEqual(pts[pts.length - 1], endpoint)
+    t.true(pts.every((point) => Math.abs(Math.hypot(point[0] - center[0], point[1] - center[1]) - 0.5006) < 0.003))
+  }
 })
