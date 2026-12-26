@@ -13,15 +13,19 @@ import { assignHoles } from './assignHoles.js'
  * It tracks the mapping so that points can be reversed back to 3D losslessly.
  */
 export class PolygonHierarchy {
+  /**
+   * @param {Slice} slice
+   */
   constructor (slice) {
     this.plane = calculatePlane(slice)
+    const normal = /** @type {Vec3} */ (/** @type {unknown} */ (this.plane))
 
     // create an orthonormal basis
     // choose an arbitrary right hand vector, making sure it is somewhat orthogonal to the plane normal
-    const rightVector = vec3.orthogonal(vec3.create(), this.plane)
-    const perp = vec3.cross(vec3.create(), this.plane, rightVector)
+    const rightVector = vec3.orthogonal([0, 0, 0], normal)
+    const perp = vec3.cross(rightVector, normal, rightVector)
     this.v = vec3.normalize(perp, perp)
-    this.u = vec3.cross(vec3.create(), this.v, this.plane)
+    this.u = vec3.cross([0, 0, 0], this.v, normal)
 
     // map from 2D to original 3D points
     this.basisMap = new Map()
@@ -52,13 +56,17 @@ export class PolygonHierarchy {
     if (original) {
       return original
     } else {
-      console.log('Warning: point not in original slice')
-      const v1 = vec3.scale(vec3.create(), this.u, vector2[0])
-      const v2 = vec3.scale(vec3.create(), this.v, vector2[1])
-
-      const planeOrigin = vec3.scale(vec3.create(), this.plane, this.plane[3])
-      const v3 = vec3.add(v1, v1, planeOrigin)
-      return vec3.add(v2, v2, v3)
+      const u = this.u
+      const v = this.v
+      const p = this.plane
+      const w = p[3]
+      const x = vector2[0]
+      const y = vector2[1]
+      return [
+        p[0] * w + x * u[0] + y * v[0],
+        p[1] * w + x * u[1] + y * v[1],
+        p[2] * w + x * u[2] + y * v[2]
+      ]
     }
   }
 }

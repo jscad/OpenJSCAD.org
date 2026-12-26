@@ -5,7 +5,7 @@ import { lengths } from './lengths.js'
  *
  * The t value can be used to generating equally spaced points along a bezier curve.
  *
- * @param {Object} [options] - options for construction
+ * @param {Object} options - options for construction
  * @param {Number} [options.distance=0] - the distance along the bezier curve for which we want to find the corresponding t value
  * @param {Number} [options.segments=100] - the number of segments to use when approximating the curve length
  * @param {Bezier} bezier - a bezier curve
