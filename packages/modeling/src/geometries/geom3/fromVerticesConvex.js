@@ -1,6 +1,5 @@
-import { runner } from '../../operations/hulls/quickhull/index.js'
+import { hullPoints3 } from '../../operations/hulls/hullPoints3.js'
 import { create } from './create.js'
-import * as poly3 from '../poly3/index.js'
 
 /**
  * Construct a new 3D geometry from a list of unique vertices.
@@ -16,12 +15,5 @@ export const fromVerticesConvex = (uniqueVertices) => {
     throw new Error('the given vertices must be an array')
   }
 
-  const faces = runner(uniqueVertices, { skipTriangulation: true })
-
-  const polygons = faces.map((face) => {
-    const vertices = face.map((index) => uniqueVertices[index])
-    return poly3.create(vertices)
-  })
-
-  return create(polygons)
+  return create(hullPoints3(uniqueVertices))
 }

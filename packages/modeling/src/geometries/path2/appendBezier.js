@@ -5,6 +5,7 @@ import * as vec3 from '../../maths/vec3/index.js' // required due to vec2.cross(
 import { appendPoints } from './appendPoints.js'
 import { toPoints } from './toPoints.js'
 
+
 /**
  * Append a series of points to the given geometry that represent a Bézier curve.
  *
@@ -16,8 +17,8 @@ import { toPoints } from './toPoints.js'
  * In other words, the trailing gradient of the geometry matches the new gradient of the curve.
  *
  * @param {Object} options - options for construction
- * @param {Array} options.controlPoints - list of control points (2D) for the Bézier curve
- * @param {Number} [options.segments=16] - number of segments per 360 rotation
+ * @param {Array<Vec2|null>} options.controlPoints - list of control points (2D) for the Bézier curve
+ * @param {number} [options.segments=16] - number of segments per 360 rotation
  * @param {Path2} geometry - the path of which to append points
  * @returns {Path2} a new path with the appended points
  * @alias module:modeling/path2.appendBezier
@@ -29,7 +30,7 @@ import { toPoints } from './toPoints.js'
  */
 export const appendBezier = (options, geometry) => {
   let {
-    controlPoints = null,
+    controlPoints,
     segments = 16
   } = options
 
@@ -56,10 +57,10 @@ export const appendBezier = (options, geometry) => {
     }
     // special handling of a previous bezier curve
     let lastBezierControlPoint = points[points.length - 2]
-    if ('lastBezierControlPoint' in geometry) {
+    if (geometry.lastBezierControlPoint) {
       lastBezierControlPoint = geometry.lastBezierControlPoint
     }
-    if (!Array.isArray(lastBezierControlPoint)) {
+    if (!lastBezierControlPoint) {
       throw new Error('the given path must contain TWO or more points if given a null control point')
     }
     // replace the first control point with the mirror of the last bezier control point

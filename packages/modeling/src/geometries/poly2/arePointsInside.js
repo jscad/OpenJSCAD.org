@@ -44,7 +44,7 @@ const isPointInside = (point, polygon) => {
 
   let yFlag0 = (vtx0[1] > ty)
 
-  let insideFlag = 0
+  let insideFlag = false
 
   let i = 0
   for (let j = (numPoints + 1); --j;) {

@@ -5,9 +5,10 @@ import * as mat4 from '../../maths/mat4/index.js'
  *
  * @typedef Path2
  * @type {Object}
- * @property {Array} points - list of ordered points
+ * @property {Array<Vec2>} points - list of ordered points
  * @property {boolean} isClosed - true if the path is closed where start and end points are the same
  * @property {Mat4} transforms - transforms to apply to the points, see transform()
+ * @property {Vec2} [lastBezierControlPoint] - last control point of a Bézier curve, if any
  *
  * @example
  * // data structure

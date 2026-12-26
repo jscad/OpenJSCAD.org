@@ -8,9 +8,9 @@
  * @example
  * const newSlice = slice.reverse(oldSlice)
  */
-export const reverse = (geometry) => {
+export const reverse = (slice) => {
   // reverse each contour
-  const contours = geometry.contours.map((contour) => contour.slice().reverse())
+  const contours = slice.contours.map((contour) => contour.slice().reverse())
   // use Object.assign in order to assign EXTRA attributes like color, name, etc
-  return Object.assign({}, geometry, { contours })
+  return Object.assign({}, slice, { contours })
 }

@@ -48,11 +48,12 @@ export const isConvex = (geometry) => {
   // For each face plane, check that all vertices are on or behind it
   for (let i = 0; i < polygons.length; i++) {
     const p = plane(polygons[i])
+    const normal = /** @type {Vec3} */ (/** @type {unknown} */ (p))
 
     for (let j = 0; j < vertices.length; j++) {
       const v = vertices[j]
       // Distance from point to plane: dot(normal, point) - w
-      const distance = dot(p, v) - p[3]
+      const distance = dot(normal, v) - p[3]
 
       // If any vertex is in front of any face (positive distance), not convex
       if (distance > EPS) {

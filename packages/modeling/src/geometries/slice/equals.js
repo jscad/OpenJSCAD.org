@@ -5,7 +5,7 @@ import * as vec3 from '../../maths/vec3/index.js'
  *
  * @param {Slice} a - the first slice to compare
  * @param {Slice} b - the second slice to compare
- * @returns {Boolean} true if the slices are equal
+ * @returns {boolean} true if the slices are equal
  * @alias module:modeling/slice.equals
  *
  * @example
@@ -18,10 +18,13 @@ export const equals = (a, b) => {
 
   const len = a.contours.length
   for (let i = 0; i < len; i++) {
-    const aVertex = a.contours[i]
-    for (let j = 0; j < len; j++) {
-      const bVertex = b.contours[j]
-      if (!vec3.equals(aVertex, bVertex)) {
+    const aContour = a.contours[i]
+    const bContour = b.contours[i]
+    if (aContour.length !== bContour.length) {
+      return false
+    }
+    for (let j = 0; j < aContour.length; j++) {
+      if (!vec3.equals(aContour[j], bContour[j])) {
         return false
       }
     }

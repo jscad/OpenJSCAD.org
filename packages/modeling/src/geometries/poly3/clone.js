@@ -1,29 +1,32 @@
-import * as vec3 from '../../maths/vec3/index.js'
-
 import { create } from './create.js'
 
 /**
- * Create a deep clone of the given polygon
+ * Create a deep clone of the given polygon.
  *
- * @param {Poly3} [out] - receiving polygon
- * @param {Poly3} polygon - polygon to clone
+ * @param {Poly3} out - receiving polygon (or polygon to clone if called with 1 argument)
+ * @param {Poly3} [polygon] - polygon to clone
  * @returns {Poly3} a new polygon
  * @alias module:modeling/poly3.clone
  *
  * @example
  * const newPoly = poly3.clone(oldPoly)
  */
-export const clone = (...params) => {
-  let out
-  let poly3
-  if (params.length === 1) {
+export const clone = (out, polygon) => {
+  // support both clone(polygon) and clone(out, polygon) signatures
+  if (polygon === undefined) {
+    polygon = out
     out = create()
-    poly3 = params[0]
-  } else {
-    out = params[0]
-    poly3 = params[1]
   }
   // deep clone of vertices
-  out.vertices = poly3.vertices.map((vec) => vec3.clone(vec))
+  out.vertices = polygon.vertices.map((v) => [v[0], v[1], v[2]])
+  if (polygon.plane) {
+    const p = polygon.plane
+    out.plane = [p[0], p[1], p[2], p[3]]
+  } else {
+    delete out.plane
+  }
+  if (polygon.color) {
+    out.color = polygon.color.slice()
+  }
   return out
 }
