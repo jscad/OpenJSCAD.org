@@ -1,2 +1,1 @@
-export = boundingBox;
-declare function boundingBox(positions: number[][]): number[][];
+export declare const boundingBox: (positions: any) => any[][];

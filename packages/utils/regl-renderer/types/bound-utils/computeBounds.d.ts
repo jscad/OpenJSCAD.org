@@ -1,10 +1,7 @@
-import { Geometry } from '@jscad/modeling/src/geometries/types'
-
-export = computeBounds;
-declare function computeBounds(...geometries: Geometry[]): {
-  dia: number;
-  center: number[];
-  min: number[];
-  max: number[];
-  size: number[];
+export declare const computeBounds: (...geometries: any[]) => {
+    dia: any;
+    center: any[];
+    min: any[];
+    max: any[];
+    size: any[];
 };

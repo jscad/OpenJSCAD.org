@@ -1,3 +1,4 @@
-export const camera: typeof import('./camera')
-export const orthographic: typeof import('./orthographicCamera')
-export const perspective: typeof import('./perspectiveCamera')
+import * as camera from './camera.js';
+import * as orthographic from './orthographicCamera.js';
+import * as perspective from './perspectiveCamera.js';
+export { camera, orthographic, perspective };

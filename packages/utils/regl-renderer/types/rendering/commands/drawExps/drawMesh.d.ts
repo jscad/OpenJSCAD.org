@@ -1,2 +1,1 @@
-export = drawMesh;
-declare function drawMesh(regl: any, params: any): any;
+export declare const drawMesh: (regl: any, params: any) => any;

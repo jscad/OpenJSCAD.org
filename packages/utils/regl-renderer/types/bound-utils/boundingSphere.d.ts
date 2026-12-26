@@ -1,2 +1,1 @@
-export = boundingSphere;
-declare function boundingSphere(center: number[], positions: number[][]): number;
+export declare const boundingSphere: (center: any, positions: any) => number;

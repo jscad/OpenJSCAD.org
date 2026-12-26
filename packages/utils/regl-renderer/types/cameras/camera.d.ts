@@ -1,4 +1,17 @@
-export function toPerspectiveView({ camera }: { camera: typeof import('./perspectiveCamera').cameraState }): { view: Float32Array; position: Float32Array };
-export function toPresetView(viewName: string, { camera }: { camera: typeof import('./orthographicCamera').cameraState | typeof import('./perspectiveCamera').cameraState }): { view: Float32Array; position: Float32Array };
-export function fromOrthographicToPerspective(orthographicCamera: typeof import('./orthographicCamera').cameraState): typeof import('./perspectiveCamera').cameraState;
-export function fromPerspectiveToOrthographic(perspectiveCamera: typeof import('./perspectiveCamera').cameraState): typeof import('./orthographicCamera').cameraState;
+export declare const fromOrthographicToPerspective: (orthographicCamera: any) => any;
+export declare const fromPerspectiveToOrthographic: (perspectiveCamera: any) => any;
+export declare const toPerspectiveView: ({ camera }: {
+    camera: any;
+}) => {
+    view: any;
+    position: any[];
+};
+/**
+ * Calculate the camera view and position for acheiving the given preset view.
+ */
+export declare const toPresetView: (viewName: any, { camera }: {
+    camera: any;
+}) => {
+    view: any;
+    position: any;
+};
