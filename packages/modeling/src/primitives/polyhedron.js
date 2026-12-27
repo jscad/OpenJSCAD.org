@@ -56,11 +56,10 @@ const polyhedron = (options) => {
   })
 
   // invert the faces if orientation is inwards, as all internals expect outwarding facing polygons
-  if (orientation !== 'outward') {
-    faces.forEach((face) => face.reverse())
-  }
+  // NOTE: copies are reversed, so the given faces do not change
+  const outwardFaces = orientation === 'outward' ? faces : faces.map((face) => face.slice().reverse())
 
-  const polygons = faces.map((face, findex) => {
+  const polygons = outwardFaces.map((face, findex) => {
     const polygon = poly3.create(face.map((pindex) => points[pindex]))
     if (colors && colors[findex]) polygon.color = colors[findex]
     return polygon
