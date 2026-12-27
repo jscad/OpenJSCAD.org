@@ -1,3 +1,5 @@
+import * as vec3 from '../maths/vec3/index.js'
+
 import * as geom3 from '../geometries/geom3/index.js'
 import * as poly3 from '../geometries/poly3/index.js'
 
@@ -7,13 +9,13 @@ import { isNumberArray } from './commonChecks.js'
  * Construct an axis-aligned solid cuboid in three dimensional space.
  *
  * @param {Object} [options] - options for construction
- * @param {Array} [options.center=[0,0,0]] - center of cuboid
- * @param {Array} [options.size=[2,2,2]] - dimensions of cuboid; width, depth, height
+ * @param {Vec3} [options.center=[0, 0, 0]] - center of cuboid
+ * @param {Vec3} [options.size=[2, 2, 2]] - dimensions of cuboid; width, depth, height
  * @returns {Geom3} new 3D geometry
  * @alias module:modeling/primitives.cuboid
  *
  * @example
- * let myshape = cuboid({size: [5, 10, 5]})
+ * let myshape = cuboid({ size: [5, 10, 5] })
  */
 export const cuboid = (options = {}) => {
   const {
@@ -39,11 +41,11 @@ export const cuboid = (options = {}) => {
       [[4, 5, 7, 6], [0, 0, +1]]
     ].map((info) => {
       const vertices = info[0].map((i) => {
-        const pos = [
-          center[0] + (size[0] / 2) * (2 * !!(i & 1) - 1),
-          center[1] + (size[1] / 2) * (2 * !!(i & 2) - 1),
-          center[2] + (size[2] / 2) * (2 * !!(i & 4) - 1)
-        ]
+        const pos = vec3.fromValues(
+          center[0] + (size[0] / 2) * (i & 1 ? 1 : -1),
+          center[1] + (size[1] / 2) * (i & 2 ? 1 : -1),
+          center[2] + (size[2] / 2) * (i & 4 ? 1 : -1)
+        )
         return pos
       })
       return poly3.create(vertices)

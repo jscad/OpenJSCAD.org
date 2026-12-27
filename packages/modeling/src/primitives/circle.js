@@ -9,16 +9,16 @@ import { isGTE } from './commonChecks.js'
  *
  * @see [ellipse]{@link module:modeling/primitives.ellipse} for more options
  * @param {Object} [options] - options for construction
- * @param {Array} [options.center=[0,0]] - center of circle
- * @param {Number} [options.radius=1] - radius of circle
- * @param {Number} [options.startAngle=0] - start angle of circle, in radians
- * @param {Number} [options.endAngle=TAU] - end angle of circle, in radians
- * @param {Number} [options.segments=32] - number of segments to create per full rotation
+ * @param {Vec2} [options.center=[0, 0]] - center of circle
+ * @param {number} [options.radius=1] - radius of circle
+ * @param {number} [options.startAngle=0] - start angle of circle, in radians
+ * @param {number} [options.endAngle=TAU] - end angle of circle, in radians
+ * @param {number} [options.segments=32] - number of segments to create per full rotation
  * @returns {Geom2} new 2D geometry
  * @alias module:modeling/primitives.circle
  *
  * @example
- * let myshape = circle({radius: 10})
+ * let myshape = circle({ radius: 10 })
  */
 export const circle = (options = {}) => {
   let {
@@ -31,7 +31,5 @@ export const circle = (options = {}) => {
 
   if (!isGTE(radius, 0)) throw new Error('radius must be positive')
 
-  radius = [radius, radius]
-
-  return ellipse({ center, radius, startAngle, endAngle, segments })
+  return ellipse({ center, radius: [radius, radius], startAngle, endAngle, segments })
 }

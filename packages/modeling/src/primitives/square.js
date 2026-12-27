@@ -6,13 +6,13 @@ import { isGTE } from './commonChecks.js'
  *
  * @see [rectangle]{@link module:modeling/primitives.rectangle} for more options
  * @param {Object} [options] - options for construction
- * @param {Array} [options.center=[0,0]] - center of square
- * @param {Number} [options.size=2] - dimension of square
+ * @param {Vec2} [options.center=[0, 0]] - center of square
+ * @param {number} [options.size=2] - dimension of square
  * @returns {Geom2} new 2D geometry
  * @alias module:modeling/primitives.square
  *
  * @example
- * let myshape = square({size: 10})
+ * let myshape = square({ size: 10 })
  */
 export const square = (options = {}) => {
   let {
@@ -22,7 +22,5 @@ export const square = (options = {}) => {
 
   if (!isGTE(size, 0)) throw new Error('size must be positive')
 
-  size = [size, size]
-
-  return rectangle({ center, size })
+  return rectangle({ center, size: [size, size] })
 }

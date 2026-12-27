@@ -6,15 +6,15 @@ import * as geom2 from '../geometries/geom2/index.js'
  * NOTE: The ordering of points is important, and must define a counter clockwise rotation of points.
  *
  * @param {Object} options - options for construction
- * @param {Array} options.points - points of the polygon : either flat or nested array of 2D points
- * @param {Array} [options.paths] - paths of the polygon : either flat or nested array of point indexes
- * @param {String} [options.orientation='counterclockwise'] - orientation of points
+ * @param {Array<Vec2> | Array<Array<Vec2>>} [options.points] - points of the polygon : either flat or nested array of 2D points
+ * @param {Array<number> | Array<Array<number>>} [options.paths] - paths of the polygon : either flat or nested array of point indexes
+ * @param {'counterclockwise' | 'clockwise'} [options.orientation='counterclockwise'] - orientation of points
  * @returns {Geom2} new 2D geometry
  * @alias module:modeling/primitives.polygon
  *
  * @example
- * let roof = [[10,11], [0,11], [5,20]]
- * let wall = [[0,0], [10,0], [10,10], [0,10]]
+ * let roof = [[10, 11], [0, 11], [5, 20]]
+ * let wall = [[0, 0], [10, 0], [10, 10], [0, 10]]
  *
  * let poly = polygon({ points: roof })
  * or
@@ -33,13 +33,9 @@ export const polygon = (options = {}) => {
 
   if (!(Array.isArray(points) && Array.isArray(paths))) throw new Error('points and paths must be arrays')
 
-  let listOfPolys = points
-  if (Array.isArray(points[0])) {
-    if (!Array.isArray(points[0][0])) {
-      // points is an array of something... convert to list
-      listOfPolys = [points]
-    }
-  }
+  const listOfPolys = /** @type {Array<Array<Vec2>>} */ (
+    Array.isArray(points[0]) && Array.isArray(points[0][0]) ? points : [points]
+  )
 
   listOfPolys.forEach((list, i) => {
     if (!Array.isArray(list)) throw new Error('list of points ' + i + ' must be an array')

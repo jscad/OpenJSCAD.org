@@ -117,15 +117,15 @@ const stitchSides = (bottomCorners, topCorners) => {
  * Construct an axis-aligned solid cuboid in three dimensional space with rounded corners.
  *
  * @param {Object} [options] - options for construction
- * @param {Array} [options.center=[0,0,0]] - center of rounded cube
- * @param {Array} [options.size=[2,2,2]] - dimension of rounded cube; width, depth, height
- * @param {Number} [options.roundRadius=0.2] - radius of rounded edges
- * @param {Number} [options.segments=32] - number of segments to create per full rotation
+ * @param {Vec3} [options.center=[0, 0, 0]] - center of rounded cube
+ * @param {Vec3} [options.size=[2, 2, 2]] - dimension of rounded cube; width, depth, height
+ * @param {number} [options.roundRadius=0.2] - radius of rounded edges
+ * @param {number} [options.segments=32] - number of segments to create per full rotation
  * @returns {Geom3} new 3D geometry
  * @alias module:modeling/primitives.roundedCuboid
  *
  * @example
- * let myCube = roundedCuboid({size: [10, 20, 10], roundRadius: 2, segments: 16})
+ * let myCube = roundedCuboid({ size:, roundRadius: 2, segments: 16 })
  */
 export const roundedCuboid = (options = {}) => {
   let {
@@ -147,11 +147,11 @@ export const roundedCuboid = (options = {}) => {
   // if roundRadius is zero, return cuboid
   if (roundRadius === 0) return cuboid({ center, size })
 
-  size = size.map((v) => v / 2) // convert to radius
+  const radius = [size[0] / 2, size[1] / 2, size[2] / 2]
 
-  if (roundRadius > (size[0] - EPS) ||
-      roundRadius > (size[1] - EPS) ||
-      roundRadius > (size[2] - EPS)) throw new Error('roundRadius must be smaller than the radius of all dimensions')
+  if (roundRadius > (radius[0] - EPS) ||
+      roundRadius > (radius[1] - EPS) ||
+      roundRadius > (radius[2] - EPS)) throw new Error('roundRadius must be smaller than the radius of all dimensions')
 
   segments = Math.floor(segments / 4)
 
@@ -159,8 +159,8 @@ export const roundedCuboid = (options = {}) => {
   let prevCornersNeg = null
   let polygons = []
   for (let slice = 0; slice <= segments; slice++) {
-    const cornersPos = createCorners(center, size, roundRadius, segments, slice, true)
-    const cornersNeg = createCorners(center, size, roundRadius, segments, slice, false)
+    const cornersPos = createCorners(center, radius, roundRadius, segments, slice, true)
+    const cornersNeg = createCorners(center, radius, roundRadius, segments, slice, false)
 
     if (slice === 0) {
       polygons = polygons.concat(stitchSides(cornersNeg, cornersPos))
