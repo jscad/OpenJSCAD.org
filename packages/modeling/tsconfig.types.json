@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.types.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "types"
+  },
+  "include": [
+    "global.d.ts",
+    "src/colors/**/*.js",
+    "src/curves/**/*.js",
+    "src/geometries/**/*.js",
+    "src/maths/**/*.js",
+    "src/text/**/*.js",
+    "src/utils/**/*.js"
+  ],
+  "exclude": [
+    "src/**/*.test.js"
+  ]
+}

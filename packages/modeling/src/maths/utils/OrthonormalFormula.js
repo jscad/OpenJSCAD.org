@@ -22,7 +22,7 @@ export class OrthonormalFormula {
     // cross between plane normal and orthogonal vector is one component
     this.u = vec3.cross(vec3.create(), this.v, normal)
 
-    this.planeOrigin = vec3.scale(vec3.create(), plane, plane[3])
+    this.planeOrigin = vec3.scale(vec3.create(), normal, plane[3])
 
     this.basisMap = new Map()
   }
