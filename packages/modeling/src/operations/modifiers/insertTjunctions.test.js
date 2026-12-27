@@ -8,6 +8,23 @@ const { cuboid } = require('../../primitives')
 
 const insertTjunctions = require('./insertTjunctions')
 
+test('insertTjunctions: split every copy of a side at a shared vertex', (t) => {
+  const polygons = []
+  const origin = [0, 0, 0]
+  for (let i = 0; i < 32; i++) {
+    const middle = [1, i, 0]
+    const end = [2, 2 * i, 0]
+    const top = [1, i, 1]
+    polygons.push(poly3.create([origin, middle, end, top]), poly3.create([top, end, origin]))
+  }
+  const result = insertTjunctions(polygons.concat(polygons))
+  t.is(result.length, 2 * polygons.length)
+  for (let i = 0; i < result.length; i += 2) {
+    const [start, middle, end, top] = polygons[i % polygons.length].vertices
+    t.deepEqual(result[i + 1].vertices, [top, end, middle, start])
+  }
+})
+
 test('insertTjunctions: insertTjunctions produces expected polygons', (t) => {
   const geometry1 = geom3.create()
   const geometry2 = cuboid({ size: [2, 2, 2] })
