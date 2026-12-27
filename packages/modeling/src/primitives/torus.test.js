@@ -29,7 +29,7 @@ test('torus (simple options)', (t) => {
   const pts = geom3.toVertices(obs)
   t.notThrows(() => geom3.validate(obs))
   t.is(measureArea(obs), 83.36086132479792)
-  t.is(measureVolume(obs), 14.14213562373095)
+  t.is(measureVolume(obs), 14.142135623730951)
   t.is(pts.length, 64) // 4 * 8 * 2 (polys/segment) = 64
 
   const bounds = measureBoundingBox(obs)
@@ -41,8 +41,8 @@ test('torus (complex options)', (t) => {
   const obs = torus({ innerRadius: 1, outerRadius: 5, innerSegments: 32, outerSegments: 72, startAngle: TAU / 4, outerRotation: TAU / 4 })
   const pts = geom3.toVertices(obs)
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 55.472610544494)
-  t.is(measureVolume(obs), 24.484668362201525)
+  t.is(measureArea(obs), 55.47261054449401)
+  t.is(measureVolume(obs), 24.48466836220153)
   t.is(pts.length, 1212)
 
   const bounds = measureBoundingBox(obs)

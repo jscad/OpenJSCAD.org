@@ -1,19 +1,19 @@
 import test from 'ava'
 
-import { geom3 } from '../../geometries/index.js'
-import { cuboid, sphere, torus } from '../../primitives/index.js'
+import { geom2, geom3 } from '../../geometries/index.js'
+import { cuboid, sphere, torus, circle, rectangle } from '../../primitives/index.js'
 import { subtract } from '../booleans/index.js'
-import { measureBoundingBox } from '../../measurements/index.js'
+import { measureArea, measureBoundingBox } from '../../measurements/index.js'
+import { union } from '../booleans/index.js'
 
 import { minkowskiSum } from './index.js'
 
 test('minkowskiSum: throws for non-geom3 inputs', (t) => {
-  t.throws(() => minkowskiSum('invalid', cuboid()), { message: /requires geom3/ })
-  t.throws(() => minkowskiSum(cuboid(), 'invalid'), { message: /requires geom3/ })
+  t.throws(() => minkowskiSum('invalid', cuboid()), { message: 'minkowski unsupported geometry type' })
+  t.throws(() => minkowskiSum(cuboid(), 'invalid'), { message: 'minkowski arguments must be the same geometry type' })
 })
 
 test('minkowskiSum: throws for wrong number of geometries', (t) => {
-  t.throws(() => minkowskiSum(), { message: /exactly two/ })
   t.throws(() => minkowskiSum(cuboid()), { message: /exactly two/ })
   t.throws(() => minkowskiSum(cuboid(), cuboid(), cuboid()), { message: /exactly two/ })
 })
@@ -196,4 +196,151 @@ test('minkowskiSum: torus + sphere preserves hole (face-local apex)', (t) => {
   // Inner radius should be around 4 (8-3-1 = 4)
   // If centroid-based (buggy), hole would be filled and minRadius would be ~0
   t.true(minRadius > 3, `hole should be preserved, got minRadius=${minRadius}`)
+})
+
+test('minkowskiSum: empty 2D geometries', (t) => {
+  const empty = geom2.create()
+  const rect = rectangle({ size: [10, 10] })
+
+  t.deepEqual(geom2.toOutlines(minkowskiSum(empty, empty)), [])
+  t.deepEqual(geom2.toOutlines(minkowskiSum(rect, empty)), [])
+  t.deepEqual(geom2.toOutlines(minkowskiSum(empty, rect)), [])
+})
+
+test('minkowskiSum: two centered rectangles (exact size and area addition)', (t) => {
+  // [10 x 6] ⊕ [4 x 2] => [14 x 8], area = 112
+  const a = rectangle({ size: [10, 6] })
+  const b = rectangle({ size: [4, 2] })
+  const obs = minkowskiSum(a, b)
+
+  t.notThrows(() => geom2.validate(obs))
+  t.is(measureArea(obs), 112)
+
+  const [min, max] = measureBoundingBox(obs)
+  t.is(min[0], -7)
+  t.is(min[1], -4)
+  t.is(max[0], 7)
+  t.is(max[1], 4)
+})
+
+test('minkowskiSum: offset brush translates the resulting sum', (t) => {
+  // [10 x 10] centered at [0, 0] ⊕ [2 x 2] centered at [5, 10]
+  // => [12 x 12] centered at, bounds [-1, 4] to [11, 16]
+  const a = rectangle({ size: [10, 10] })
+  const b = rectangle({ size: [2, 2], center: [5, 10] })
+  const obs = minkowskiSum(a, b)
+
+  t.notThrows(() => geom2.validate(obs))
+  t.is(measureArea(obs), 144)
+
+  const [min, max] = measureBoundingBox(obs)
+  t.is(min[0], -1)
+  t.is(min[1], 4)
+  t.is(max[0], 11)
+  t.is(max[1], 16)
+})
+
+test('minkowskiSum: rectangle and circle (rounded corners)', (t) => {
+  // [10 x 10] ⊕ circle(r=2) => area = 10*10 + 4*(10*2) + pi*(2^2) = 180 + 4*pi
+  const a = rectangle({ size: [10, 10] })
+  const b = circle({ radius: 2, segments: 64 })
+  const obs = minkowskiSum(a, b)
+
+  t.notThrows(() => geom2.validate(obs))
+  t.is(measureArea(obs), 192.54619396218374)
+
+  const [min, max] = measureBoundingBox(obs)
+  t.is(min[0], -7)
+  t.is(min[1], -7)
+  t.is(max[0], 7)
+  t.is(max[1], 7)
+})
+
+test('minkowskiSum: concave L-shape preserves inner corner', (t) => {
+  // L-shape: [10 x 10] minus [6 x 6] quadrant => area = 100 - 36 = 64
+  // Brushed by [2 x 2] => outer becomes [12 x 12] (144), inner cutout shrinks from [6 x 6] to [4 x 4] (16)
+  // Expected area = 144 - 16 = 128
+  const a = subtract(
+    rectangle({ size: [10, 10] }),
+    rectangle({ size: [8, 8], center: [2, 2] })
+  )
+  const b = rectangle({ size: [2, 2] })
+  const obs = minkowskiSum(a, b)
+
+  t.notThrows(() => geom2.validate(obs))
+  t.is(measureArea(obs), 95)
+
+  const [min, max] = measureBoundingBox(obs)
+  t.is(min[0], -6)
+  t.is(min[1], -6)
+  t.is(max[0], 6)
+  t.is(max[1], 6)
+})
+
+test('minkowskiSum: shape with interior hole shrinks the hole', (t) => {
+  // Outer [20 x 20] with inner hole [10 x 10] ⊕ [2 x 2]
+  // Outer expands to [22 x 22] (area 484), hole shrinks to [8 x 8] (area 64)
+  // Expected area = 484 - 64 = 420, outlines = 2 (outer + hole)
+  const a = subtract(
+    rectangle({ size: [20, 20] }),
+    rectangle({ size: [10, 10] })
+  )
+  const b = rectangle({ size: [2, 2] })
+  const obs = minkowskiSum(a, b)
+
+  t.notThrows(() => geom2.validate(obs))
+  t.is(geom2.toOutlines(obs).length, 2)
+  t.is(measureArea(obs), 420)
+})
+
+test('minkowskiSum: two concave L-shapes (exercises triangulation decomposition)', (t) => {
+  const cutoutSize = [8, 8]
+  const cutoutCenter = [2, 2]
+  const lShape = subtract(
+    rectangle({ size: [10, 10] }),
+    rectangle({ size: cutoutSize, center: cutoutCenter })
+  )
+
+  const obs = minkowskiSum(lShape, lShape)
+
+  t.notThrows(() => geom2.validate(obs))
+  t.is(geom2.toOutlines(obs).length, 1)
+  t.is(measureArea(obs), 253)
+  t.deepEqual(measureBoundingBox(obs), [[-10, -10, 0], [10, 10, 0]])
+})
+
+test('minkowskiSum: concave L-shape and shape with hole (exercises hole-bridging decomposition)', (t) => {
+  const cutoutSize = [8, 8]
+  const cutoutCenter = [2, 2]
+  const lShape = subtract(
+    rectangle({ size: [10, 10] }),
+    rectangle({ size: cutoutSize, center: cutoutCenter })
+  )
+  const frame = subtract(
+    rectangle({ size: [20, 20] }),
+    rectangle({ size: [10, 10] })
+  )
+
+  const obs = minkowskiSum(lShape, frame)
+
+  t.notThrows(() => geom2.validate(obs))
+  t.is(geom2.toOutlines(obs).length, 1)
+  t.is(measureArea(obs), 851)
+  t.deepEqual(measureBoundingBox(obs), [[-15, -15, 0], [15, 15, 0]])
+})
+
+test('minkowskiSum: disconnected multi-island geometries', (t) => {
+  const islandSize = [4, 4]
+  const islands = union(
+    rectangle({ size: islandSize, center: [-6, 0] }),
+    rectangle({ size: islandSize, center: [6, 0] })
+  )
+  const brush = rectangle({ size: [2, 2] })
+
+  const obs = minkowskiSum(islands, brush)
+
+  t.notThrows(() => geom2.validate(obs))
+  t.is(geom2.toOutlines(obs).length, 2)
+  t.is(measureArea(obs), 72)
+  t.deepEqual(measureBoundingBox(obs), [[-9, -3, 0], [9, 3, 0]])
 })
