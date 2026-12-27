@@ -16,7 +16,7 @@ const cache = new WeakMap()
  * @param {Path2|Path3} geometry - geometry to measure
  * @returns {number} area of the geometry
  */
-const measureAreaOfPath = () => 0
+const measureAreaOfPath = (geometry) => 0
 
 /*
  * Measure the area of the given geometry.
