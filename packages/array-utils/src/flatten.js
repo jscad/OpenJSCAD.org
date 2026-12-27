@@ -12,4 +12,4 @@
  * @example
  * const flat = flatten([[1], [2, 3, [4, 5]], 6]) // returns [1, 2, 3, 4, 5, 6]
  */
-export const flatten = (arr) => arr.flat(Infinity)
+export const flatten = (array) => array.flat(Infinity)
