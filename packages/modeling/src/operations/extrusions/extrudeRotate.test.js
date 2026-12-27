@@ -8,7 +8,7 @@ import { colorize } from '../../colors/index.js'
 
 import { geom2, geom3 } from '../../geometries/index.js'
 
-import { measureArea, measureVolume } from '../../measurements/index.js'
+import { measureArea, measureBoundingBox, measureVolume } from '../../measurements/index.js'
 
 import { square } from '../../primitives/index.js'
 
@@ -20,8 +20,8 @@ test('extrudeRotate: (defaults) extruding of a geom2 produces an expected geom3'
   const geometry3 = extrudeRotate({ }, geometry2)
   const pts = geom3.toVertices(geometry3)
   t.notThrows(() => geom3.validate(geometry3))
-  t.is(measureArea(geometry3), 7033.914479497244)
-  t.is(measureVolume(geometry3), 27648.000000000007)
+  t.is(measureArea(geometry3), 7033.914479497245)
+  t.is(measureVolume(geometry3), 27648)
   t.is(pts.length, 96)
 })
 
@@ -117,7 +117,7 @@ test('extrudeRotate: (segments) extruding of a geom2 produces an expected geom3'
   geometry3 = extrudeRotate({ segments: 64 }, geometry2)
   pts = geom3.toVertices(geometry3)
   t.notThrows(() => geom3.validate(geometry3))
-  t.is(measureArea(geometry3), 7230.965353920782)
+  t.is(measureArea(geometry3), 7230.965353920778)
   t.is(measureVolume(geometry3), 28906.430888871357)
   t.is(pts.length, 512)
 
@@ -147,14 +147,14 @@ test('extrudeRotate: (overlap +/-) extruding of a geom2 produces an expected geo
   let obs = extrudeRotate({ segments: 4, angle: TAU / 4 }, geometry)
   let pts = geom3.toVertices(obs)
   let exp = [
-    [[0, 0, 8], [7, 0, 8], [0, 7, 8]],
-    [[7, 0, 8], [7, 0, -8], [0, 7, -8]],
-    [[7, 0, 8], [0, 7, -8], [0, 7, 8]],
-    [[7, 0, -8], [0, 0, -8], [0, 7, -8]],
-    [[0, 7, -8], [0, 0, -8], [0, 0, 8]],
-    [[0, 0, 8], [0, 7, 8], [0, 7, -8]],
-    [[0, 0, 8], [0, 0, -8], [7, 0, -8]],
-    [[7, 0, -8], [7, 0, 8], [0, 0, 8]]
+    [ [ 7, 0, 8 ], [ 7, 0, -8 ], [ 0, 7, -8 ] ],
+    [ [ 7, 0, 8 ], [ 0, 7, -8 ], [ 0, 7, 8 ] ],
+    [ [ 7, 0, -8 ], [ 0, 0, -8 ], [ 0, 7, -8 ] ],
+    [ [ 0, 0, 8 ], [ 7, 0, 8 ], [ 0, 7, 8 ] ],
+    [ [ 0, 0, -8 ], [ 0, 0, 8 ], [ 0, 7, 8 ] ],
+    [ [ 0, 7, 8 ], [ 0, 7, -8 ], [ 0, 0, -8 ] ],
+    [ [ 7, 0, 8 ], [ 0, 0, 8 ], [ 0, 0, -8 ] ],
+    [ [ 0, 0, -8 ], [ 7, 0, -8 ], [ 7, 0, 8 ] ]
   ]
   t.notThrows(() => geom3.validate(obs))
   t.is(measureArea(obs), 431.3919189857867)
@@ -168,27 +168,27 @@ test('extrudeRotate: (overlap +/-) extruding of a geom2 produces an expected geo
   obs = extrudeRotate({ segments: 8, angle: TAU / 4 }, geometry)
   pts = geom3.toVertices(obs)
   exp = [
-    [[2, 0, 4], [1, 0, -8], [0.7071067811865476, 0.7071067811865475, -8]],
-    [[2, 0, 4], [0.7071067811865476, 0.7071067811865475, -8], [1.4142135623730951, 1.414213562373095, 4]],
-    [[1, 0, -8], [0, 0, -8], [0.7071067811865476, 0.7071067811865475, -8]],
-    [[0, 0, 8], [1, 0, 8], [0.7071067811865476, 0.7071067811865475, 8]],
-    [[1, 0, 8], [2, 0, 4], [1.4142135623730951, 1.414213562373095, 4]],
-    [[1, 0, 8], [1.4142135623730951, 1.414213562373095, 4], [0.7071067811865476, 0.7071067811865475, 8]],
-    [[1.4142135623730951, 1.414213562373095, 4], [0.7071067811865476, 0.7071067811865475, -8], [0, 1, -8]],
-    [[1.4142135623730951, 1.414213562373095, 4], [0, 1, -8], [0, 2, 4]],
-    [[0.7071067811865476, 0.7071067811865475, -8], [0, 0, -8], [0, 1, -8]],
-    [[0, 0, 8], [0.7071067811865476, 0.7071067811865475, 8], [0, 1, 8]],
-    [[0.7071067811865476, 0.7071067811865475, 8], [1.4142135623730951, 1.414213562373095, 4], [0, 2, 4]],
-    [[0.7071067811865476, 0.7071067811865475, 8], [0, 2, 4], [0, 1, 8]],
-    [[0, 0, 8], [0, 1, 8], [0, 2, 4]],
-    [[0, 2, 4], [0, 1, -8], [0, 0, -8]],
-    [[0, 0, -8], [0, 0, 8], [0, 2, 4]],
-    [[2, 0, 4], [1, 0, 8], [0, 0, 8]],
-    [[0, 0, -8], [1, 0, -8], [2, 0, 4]],
-    [[2, 0, 4], [0, 0, 8], [0, 0, -8]]
+    [ [ 0, 0, 8 ], [ 1, 0, 8 ], [ 0.7071067811865476, 0.7071067811865475, 8 ] ],
+    [ [ 1, 0, 8 ], [ 2, 0, 4 ], [ 1.4142135623730951, 1.414213562373095, 4 ] ],
+    [ [ 1, 0, 8 ], [ 1.4142135623730951, 1.414213562373095, 4 ], [ 0.7071067811865476, 0.7071067811865475, 8 ] ],
+    [ [ 2, 0, 4 ], [ 1, 0, -8 ], [ 0.7071067811865476, 0.7071067811865475, -8 ] ],
+    [ [ 2, 0, 4 ], [ 0.7071067811865476, 0.7071067811865475, -8 ], [ 1.4142135623730951, 1.414213562373095, 4 ] ],
+    [ [ 1, 0, -8 ], [ 0, 0, -8 ], [ 0.7071067811865476, 0.7071067811865475, -8 ] ],
+    [ [ 0, 0, 8 ], [ 0.7071067811865476, 0.7071067811865475, 8 ], [ 0, 1, 8 ] ],
+    [ [ 0.7071067811865476, 0.7071067811865475, 8 ], [ 1.4142135623730951, 1.414213562373095, 4 ], [ 0, 2, 4 ] ],
+    [ [ 0.7071067811865476, 0.7071067811865475, 8 ], [ 0, 2, 4 ], [ 0, 1, 8 ] ],
+    [ [ 1.4142135623730951, 1.414213562373095, 4 ], [ 0.7071067811865476, 0.7071067811865475, -8 ], [ 0, 1, -8 ] ],
+    [ [ 1.4142135623730951, 1.414213562373095, 4 ], [ 0, 1, -8 ], [ 0, 2, 4 ] ],
+    [ [ 0.7071067811865476, 0.7071067811865475, -8 ], [ 0, 0, -8 ], [ 0, 1, -8 ] ],
+    [ [ 0, 1, -8 ], [ 0, 0, -8 ], [ 0, 0, 8 ] ],
+    [ [ 0, 0, 8 ], [ 0, 1, 8 ], [ 0, 2, 4 ] ],
+    [ [ 0, 2, 4 ], [ 0, 1, -8 ], [ 0, 0, 8 ] ],
+    [ [ 0, 0, 8 ], [ 0, 0, -8 ], [ 1, 0, -8 ] ],
+    [ [ 2, 0, 4 ], [ 1, 0, 8 ], [ 0, 0, 8 ] ],
+    [ [ 0, 0, 8 ], [ 1, 0, -8 ], [ 2, 0, 4 ] ]
   ]
   t.notThrows(() => geom3.validate(obs))
-  t.is(measureArea(obs), 86.47516025670329)
+  t.is(measureArea(obs), 86.47516025670328)
   t.is(measureVolume(obs), 26.398653164297773)
   t.is(pts.length, 18)
   t.true(comparePolygonsAsPoints(pts, exp))
@@ -213,7 +213,7 @@ test('extrudeRotate: (mat4 reuse) rotation matrices produce correct geometry', (
   const obs = extrudeRotate({ segments: 16 }, geometry2)
   t.notThrows(() => geom3.validate(obs))
   t.is(measureArea(obs), 204.69587079560992)
-  t.is(measureVolume(obs), 67.35228409625583)
+  t.is(measureVolume(obs), 67.35228409625581)
 })
 
 // Test for mat4 reuse with partial rotation (tests both capped and matrix reuse)
@@ -228,4 +228,55 @@ test('extrudeRotate: (mat4 reuse) partial rotation produces correct caps', (t) =
   t.is(measureVolume(obs), 15.556349186104049)
 })
 
-// TEST HOLES
+test('extrudeRotate: (axis) extruding around X, Y, -Z, and diagonal axes produces expected geom3', (t) => {
+  const geometry2 = geom2.create([[[10.0, 8.0], [10.0, -8.0], [26.0, -8.0], [26.0, 8.0]]])
+
+  // X-axis rotation: axial span [-8, 8] along X, radial [-26, 26] along Y and Z
+  const rotX = extrudeRotate({ axis: [1.0, 0.0, 0.0] }, geometry2)
+  t.notThrows(() => geom3.validate(rotX))
+  t.is(measureArea(rotX), 7033.914479497245)
+  t.is(measureVolume(rotX), 27648)
+  const bboxX = measureBoundingBox(rotX)
+  t.true(comparePoints([bboxX[0], bboxX[1]], [[-8.0, -26.0, -26.0], [8.0, 26.0, 26.0]]))
+
+  // Y-axis rotation: axial span [-8, 8] along Y, radial [-26, 26] along X and Z
+  const rotY = extrudeRotate({ axis: [0.0, 1.0, 0.0] }, geometry2)
+  t.notThrows(() => geom3.validate(rotY))
+  t.is(measureArea(rotY), 7033.914479497245)
+  t.is(measureVolume(rotY), 27648)
+  const bboxY = measureBoundingBox(rotY)
+  t.true(comparePoints([bboxY[0], bboxY[1]], [[-26.0, -8.0, -26.0], [26.0, 8.0, 26.0]]))
+
+  // -Z-axis rotation (anti-parallel singularity check): axial [-8, 8] along Z, radial [-26, 26] along X and Y
+  const rotNegZ = extrudeRotate({ axis: [0.0, 0.0, -1.0] }, geometry2)
+  t.notThrows(() => geom3.validate(rotNegZ))
+  t.is(measureArea(rotNegZ), 7033.914479497245)
+  t.is(measureVolume(rotNegZ), 27648)
+  const bboxNegZ = measureBoundingBox(rotNegZ)
+  t.true(comparePoints([bboxNegZ[0], bboxNegZ[1]], [[-26.0, -26.0, -8.0], [26.0, 26.0, 8.0]]))
+
+  // Arbitrary unnormalized diagonal axis: area and volume are invariant under rigid rotation
+  const rotDiag = extrudeRotate({ axis: [2.0, 3.0, 4.0] }, geometry2)
+  t.notThrows(() => geom3.validate(rotDiag))
+  t.true(Math.abs(measureArea(rotDiag) - 7033.914479497244) < 1e-8)
+  t.true(Math.abs(measureVolume(rotDiag) - 27648.0) < 1e-8)
+
+  // Partial CCW sweep around Y-axis: starts on +X (angle=0) and sweeps CCW toward -Z (angle=TAU/4)
+  const partialY = extrudeRotate({ axis: [0.0, 1.0, 0.0], segments: 4, angle: TAU / 4 }, geometry2)
+  t.notThrows(() => geom3.validate(partialY))
+  const bboxPartialY = measureBoundingBox(partialY)
+  t.true(comparePoints([bboxPartialY[0], bboxPartialY[1]], [[0.0, -8.0, -26.0], [26.0, 8.0, 0.0]]))
+
+  // Invalid axis throws
+  t.throws(() => extrudeRotate({ axis: [0.0, 0.0, 0.0] }, geometry2))
+  t.throws(() => extrudeRotate({ axis: [1.0, 2.0] }, geometry2))
+})
+
+test('extrudeRotate: (symmetric Y-axis straddle) centered square produces valid cylinder', (t) => {
+  const centeredSquare = square({ size: 10 }) // [-5, -5] to, straddles Y axis
+  const obs = extrudeRotate({ segments: 16 }, centeredSquare)
+
+  t.notThrows(() => geom3.validate(obs))
+  // Cylinder of radius 5, height 10 => volume ~ pi * 25 * 10 = 785.398
+  t.true(Math.abs(measureVolume(obs) - 765.3668647301796) < 1e-6)
+})
