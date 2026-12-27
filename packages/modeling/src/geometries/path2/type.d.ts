@@ -7,4 +7,5 @@ export interface Path2 {
   isClosed: boolean
   transforms: Mat4
   color?: Color
+  lastBezierControlPoint?: Vec2
 }
