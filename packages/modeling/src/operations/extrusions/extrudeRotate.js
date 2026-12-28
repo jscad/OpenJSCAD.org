@@ -39,16 +39,10 @@ const extrudeRotate = (options, geometry) => {
   startAngle = Math.abs(startAngle) > TAU ? startAngle % TAU : startAngle
   angle = Math.abs(angle) > TAU ? angle % TAU : angle
 
-  let endAngle = startAngle + angle
-  endAngle = Math.abs(endAngle) > TAU ? endAngle % TAU : endAngle
-
-  if (endAngle < startAngle) {
-    const x = startAngle
-    startAngle = endAngle
-    endAngle = x
-  }
-  let totalRotation = endAngle - startAngle
-  if (totalRotation <= 0.0) totalRotation = TAU
+  // a negative angle covers the same sector, starting from the other end
+  // NOTE: the end angle may be beyond TAU. Wrapping it would select the rest of the circle instead.
+  if (angle < 0) startAngle += angle
+  const totalRotation = Math.abs(angle) || TAU
 
   if (Math.abs(totalRotation) < TAU) {
     // adjust the segments to achieve the total rotation requested
@@ -58,7 +52,6 @@ const extrudeRotate = (options, geometry) => {
   }
 
   // console.log('startAngle: '+startAngle)
-  // console.log('endAngle: '+endAngle)
   // console.log(totalRotation)
   // console.log(segments)
 
