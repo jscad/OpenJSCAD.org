@@ -103,3 +103,31 @@ test('retessellateCoplanarPolygons: should merge adjacent polygons with shared e
   t.is(obs.length, 1)
   t.is(obs[0].vertices.length, 4) // rectangle has 4 vertices
 })
+
+// Array.prototype can carry enumerable helper methods in some environments.
+// Index loops must ignore inherited keys such as clear/remove.
+test('retessellateCoplanarPolygons: ignores enumerable Array.prototype keys', (t) => {
+  const defineKey = (key) => Object.defineProperty(Array.prototype, key, {
+    value: () => [],
+    enumerable: true,
+    configurable: true
+  })
+  defineKey('clear')
+  defineKey('remove')
+  try {
+    const poly1 = poly3.create([[0, 0, 0], [5, 0, 0], [5, 5, 0], [0, 5, 0]])
+    const poly2 = poly3.create([[5, 0, 0], [10, 0, 0], [10, 5, 0], [5, 5, 0]])
+    const obs = reTesselateCoplanarPolygons([poly1, poly2])
+    t.is(obs.length, 1)
+    t.is(obs[0].vertices.length, 4)
+
+    // middle y row with no polygon starting there must still work
+    const diamond = poly3.create([[2, 0, 0], [4, 1, 0], [2, 2, 0], [0, 1, 0]])
+    const square = poly3.create([[5, 0, 0], [7, 0, 0], [7, 2, 0], [5, 2, 0]])
+    const obs2 = reTesselateCoplanarPolygons([diamond, square])
+    t.is(obs2.length, 2)
+  } finally {
+    delete Array.prototype.clear
+    delete Array.prototype.remove
+  }
+})
