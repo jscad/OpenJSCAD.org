@@ -6,6 +6,8 @@ const { TAU } = require('../../maths/constants')
 
 const { geom2, geom3 } = require('../../geometries')
 
+const { measureBoundingBox, measureVolume } = require('../../measurements')
+
 const { extrudeRotate } = require('./index')
 
 test('extrudeRotate: (defaults) extruding of a geom2 produces an expected geom3', (t) => {
@@ -77,6 +79,37 @@ test('extrudeRotate: (startAngle) extruding of a geom2 produces an expected geom
   t.notThrows(() => geom3.validate(geometry3))
   t.is(pts.length, 40)
   t.true(comparePoints(pts[0], exp))
+})
+
+test('extrudeRotate: (startAngle, angle) extrudes the requested sector across TAU', (t) => {
+  const geometry2 = geom2.fromPoints([[10, 8], [10, -8], [26, -8], [26, 8]])
+
+  // the same sector, before and after crossing the positive X axis
+  const expected = measureVolume(extrudeRotate({ segments: 8, angle: TAU / 4 }, geometry2))
+  const sectors = [
+    { startAngle: TAU * 7 / 8, angle: TAU / 4 },
+    { startAngle: TAU / 8, angle: -TAU / 4 },
+    { startAngle: -TAU * 7 / 8, angle: -TAU / 4 }
+  ]
+  sectors.forEach((sector) => {
+    const geometry3 = extrudeRotate({ segments: 8, ...sector }, geometry2)
+    t.notThrows(() => geom3.validate(geometry3))
+    t.true(Math.abs(measureVolume(geometry3) - expected) < 1e-6)
+  })
+
+  // the sector is centered on the positive X axis
+  const [min, max] = measureBoundingBox(extrudeRotate({ segments: 8, ...sectors[0] }, geometry2))
+  t.true(min[0] > 0)
+  t.true(Math.abs(min[1] + max[1]) < 1e-6)
+})
+
+test('extrudeRotate: (startAngle) extrudes the full circle from any start angle', (t) => {
+  const geometry2 = geom2.fromPoints([[10, 8], [10, -8], [26, -8], [26, 8]])
+
+  const expected = measureVolume(extrudeRotate({ segments: 8 }, geometry2))
+  // (2.412 + TAU) % TAU is not exactly 2.412
+  const geometry3 = extrudeRotate({ segments: 8, startAngle: 2.412 }, geometry2)
+  t.true(Math.abs(measureVolume(geometry3) - expected) < 1e-6)
 })
 
 test('extrudeRotate: (segments) extruding of a geom2 produces an expected geom3', (t) => {
