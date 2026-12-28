@@ -27,6 +27,34 @@ test('scission: scission of one or more geom3 objects produces expected geometry
   t.notThrows(() => geom3.validate(result2[2][0]))
 })
 
+test('scission: a late bridge joins geom3 pieces without reordering polygons', (t) => {
+  const faces = (x) => geom3.toPolygons(cube({ size: 2, center: [x, x, x] }))
+  // The last cube touches each of the first two at a single vertex.
+  const connected = [...faces(0), ...faces(4), ...faces(2)]
+  const separate = faces(10)
+  const polygons = [connected[0], ...separate, ...connected.slice(1)]
+  const pieces = scission(geom3.create(polygons))
+
+  t.is(pieces.length, 2)
+  const first = geom3.toPolygons(pieces[0])
+  const second = geom3.toPolygons(pieces[1])
+  t.is(first.length, connected.length)
+  t.is(second.length, separate.length)
+  connected.forEach((polygon, i) => t.is(first[i], polygon))
+  separate.forEach((polygon, i) => t.is(second[i], polygon))
+})
+
+test('scission: geom3 joins nearby vertices only within the same grid cell', (t) => {
+  const faces = geom3.toPolygons(cube({ size: 2 }))
+  const split = (gap) => {
+    const other = cube({ size: 1, center: [1.5 + gap, 1.5, 1.5] })
+    return scission(geom3.create([...faces, ...geom3.toPolygons(other)]))
+  }
+
+  t.is(split(1e-7).length, 1)
+  t.is(split(1e-3).length, 2)
+})
+
 test('scission: scission of complex geom3 produces expected geometry', (t) => {
   const geometry1 = torus({ outerRadius: 40, innerRadius: 5, outerSegments: 16, innerSegments: 16 })
   const geometry2 = torus({ outerRadius: 20, innerRadius: 5, outerSegments: 16, innerSegments: 16 })

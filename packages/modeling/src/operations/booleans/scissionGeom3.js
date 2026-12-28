@@ -4,83 +4,61 @@ import * as geom3 from '../../geometries/geom3/index.js'
 
 import { measureMetrics } from '../../measurements/measureMetrics.js'
 
-// returns array numerically sorted and duplicates removed
-const sortNb = (array) => array.sort((a, b) => a - b).filter((item, pos, ary) => !pos || item !== ary[pos - 1])
+// Find a polygon's component, halving the path to the root as we go.
+const find = (parents, index) => {
+  while (parents[index] !== index) {
+    parents[index] = parents[parents[index]]
+    index = parents[index]
+  }
+  return index
+}
+
+const join = (parents, ranks, a, b) => {
+  const rootA = find(parents, a)
+  const rootB = find(parents, b)
+  if (rootA === rootB) return
+
+  if (ranks[rootA] < ranks[rootB]) {
+    parents[rootA] = rootB
+  } else {
+    parents[rootB] = rootA
+    if (ranks[rootA] === ranks[rootB]) ranks[rootA]++
+  }
+}
 
 export const scissionGeom3 = (geometry) => {
-  // construit table de correspondance entre polygones
-  // build polygons lookup table
   const metrics = measureMetrics(geometry)
   const polygons = geom3.toPolygons(geometry)
-  const pl = polygons.length
+  const parents = new Uint32Array(polygons.length)
+  const ranks = new Uint8Array(polygons.length)
 
-  const indexesPerVertex = new Map()
+  // Joining each face to the first one at a vertex connects them all.
+  const firstPolygon = new Map()
   polygons.forEach((polygon, index) => {
-    polygon.vertices.forEach((vertex) => {
+    parents[index] = index
+    for (const vertex of polygon.vertices) {
       const key = vec3.hash(vertex, metrics)
-
-      const mapping = indexesPerVertex.get(key)
-      if (mapping === undefined) {
-        indexesPerVertex.set(key, [index])
+      const first = firstPolygon.get(key)
+      if (first === undefined) {
+        firstPolygon.set(key, index)
       } else {
-        mapping.push(index)
+        join(parents, ranks, first, index)
       }
-    })
+    }
+  })
+  firstPolygon.clear()
+
+  // Input order determines both the order of pieces and the polygons within each.
+  const groups = new Map()
+  polygons.forEach((polygon, index) => {
+    const root = find(parents, index)
+    const group = groups.get(root)
+    if (group === undefined) {
+      groups.set(root, [polygon])
+    } else {
+      group.push(polygon)
+    }
   })
 
-  const indexesPerPolygon = polygons.map((polygon) => {
-    let indexes = []
-    polygon.vertices.forEach((vertex) => {
-      const key = vec3.hash(vertex, metrics)
-
-      const mapping = indexesPerVertex.get(key)
-      indexes = indexes.concat(mapping)
-    })
-    return { e: 1, d: sortNb(indexes) } // for each polygon, push the list of indexes
-  })
-
-  indexesPerVertex.clear()
-
-  // regroupe les correspondances des polygones se touchant
-  // boucle ne s'arrêtant que quand deux passages retournent le même nb de polygones
-  // merge lookup data from linked polygons as long as possible
-  let merges = 0
-  const ippl = indexesPerPolygon.length
-  for (let i = 0; i < ippl; i++) {
-    const mapi = indexesPerPolygon[i]
-    // merge mappings if necessary
-    if (mapi.e > 0) {
-      const indexes = new Array(pl)
-      indexes[i] = true // include ourself
-      do {
-        merges = 0
-        // loop through the known indexes
-        indexes.forEach((e, j) => {
-          const mapj = indexesPerPolygon[j]
-          // merge this mapping if necessary
-          if (mapj.e > 0) {
-            mapj.e = -1 // merged
-            for (let d = 0; d < mapj.d.length; d++) {
-              indexes[mapj.d[d]] = true
-            }
-            merges++
-          }
-        })
-      } while (merges > 0)
-      mapi.indexes = indexes
-    }
-  }
-
-  // construit le tableau des geometry à retourner
-  // build array of geometry to return
-  const newgeometries = []
-  for (let i = 0; i < ippl; i++) {
-    if (indexesPerPolygon[i].indexes) {
-      const newpolygons = []
-      indexesPerPolygon[i].indexes.forEach((e, p) => newpolygons.push(polygons[p]))
-      newgeometries.push(geom3.create(newpolygons))
-    }
-  }
-
-  return newgeometries
+  return Array.from(groups.values(), geom3.create)
 }
