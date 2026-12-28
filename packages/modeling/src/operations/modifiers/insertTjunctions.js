@@ -7,6 +7,18 @@ const assert = false
 
 const getTag = (vertex) => `${vertex}`
 
+const indexSide = (index, vertexTag, sideTag) => {
+  if (!index.has(vertexTag)) index.set(vertexTag, new Set())
+  index.get(vertexTag).add(sideTag)
+}
+
+const unindexSide = (index, vertexTag, sideTag) => {
+  const sides = index.get(vertexTag)
+  const removed = sides.delete(sideTag)
+  if (assert && !removed) throw new Error('assert failed')
+  if (sides.size === 0) index.delete(vertexTag)
+}
+
 const addSide = (sideMap, vertextag2sidestart, vertextag2sideend, vertex0, vertex1, polygonIndex) => {
   const startTag = getTag(vertex0)
   const endTag = getTag(vertex1)
@@ -29,16 +41,8 @@ const addSide = (sideMap, vertextag2sidestart, vertextag2sideend, vertex0, verte
   } else {
     sideMap.get(newSideTag).push(newSideObj)
   }
-  if (vertextag2sidestart.has(startTag)) {
-    vertextag2sidestart.get(startTag).push(newSideTag)
-  } else {
-    vertextag2sidestart.set(startTag, [newSideTag])
-  }
-  if (vertextag2sideend.has(endTag)) {
-    vertextag2sideend.get(endTag).push(newSideTag)
-  } else {
-    vertextag2sideend.set(endTag, [newSideTag])
-  }
+  indexSide(vertextag2sidestart, startTag, newSideTag)
+  indexSide(vertextag2sideend, endTag, newSideTag)
   return newSideTag
 }
 
@@ -64,22 +68,10 @@ const deleteSide = (sidemap, vertextag2sidestart, vertextag2sideend, vertex0, ve
   if (assert && idx < 0) throw new Error('assert failed')
   sideObjs.splice(idx, 1)
   if (sideObjs.length === 0) {
+    // Keep a directed side indexed until its last polygon is gone.
     sidemap.delete(sideTag)
-  }
-
-  // adjust start and end lists
-  idx = vertextag2sidestart.get(startTag).indexOf(sideTag)
-  if (assert && idx < 0) throw new Error('assert failed')
-  vertextag2sidestart.get(startTag).splice(idx, 1)
-  if (vertextag2sidestart.get(startTag).length === 0) {
-    vertextag2sidestart.delete(startTag)
-  }
-
-  idx = vertextag2sideend.get(endTag).indexOf(sideTag)
-  if (assert && idx < 0) throw new Error('assert failed')
-  vertextag2sideend.get(endTag).splice(idx, 1)
-  if (vertextag2sideend.get(endTag).length === 0) {
-    vertextag2sideend.delete(endTag)
+    unindexSide(vertextag2sidestart, startTag, sideTag)
+    unindexSide(vertextag2sideend, endTag, sideTag)
   }
 }
 
@@ -163,22 +155,10 @@ export const insertTjunctions = (polygons) => {
     const vertextag2sidestart = new Map()
     const vertextag2sideend = new Map()
     const sidesToCheck = new Map()
-    for (const [sidetag, sideObjs] of sideMap) {
-      sidesToCheck.set(sidetag, true)
-      sideObjs.forEach((sideObj) => {
-        const starttag = getTag(sideObj.vertex0)
-        const endtag = getTag(sideObj.vertex1)
-        if (vertextag2sidestart.has(starttag)) {
-          vertextag2sidestart.get(starttag).push(sidetag)
-        } else {
-          vertextag2sidestart.set(starttag, [sidetag])
-        }
-        if (vertextag2sideend.has(endtag)) {
-          vertextag2sideend.get(endtag).push(sidetag)
-        } else {
-          vertextag2sideend.set(endtag, [sidetag])
-        }
-      })
+    for (const [sideTag, sideObjs] of sideMap) {
+      const side = sideObjs[0]
+      indexSide(vertextag2sidestart, getTag(side.vertex0), sideTag)
+      indexSide(vertextag2sideend, getTag(side.vertex1), sideTag)
     }
 
     // STEP 3 : if sideMap is not empty
@@ -191,10 +171,10 @@ export const insertTjunctions = (polygons) => {
       }
 
       let doneSomething = false
-      while (true) {
-        const sideTags = Array.from(sidesToCheck.keys())
-        if (sideTags.length === 0) break // sidesToCheck is empty, we're done!
-        const sideTagToCheck = sideTags[0]
+      // The iterator also visits sides added by a split. Retry the current side until done.
+      const pending = sidesToCheck.keys()
+      let sideTagToCheck = pending.next().value
+      while (sideTagToCheck !== undefined) {
         let doneWithSide = true
         if (sideMap.has(sideTagToCheck)) {
           const sideObjs = sideMap.get(sideTagToCheck)
@@ -215,8 +195,7 @@ export const insertTjunctions = (polygons) => {
                 matchingSides = vertextag2sidestart.get(startVertexTag)
               }
             }
-            for (let matchingSideIndex = 0; matchingSideIndex < matchingSides.length; matchingSideIndex++) {
-              const matchingSideTag = matchingSides[matchingSideIndex]
+            for (const matchingSideTag of matchingSides) {
               const matchingSide = sideMap.get(matchingSideTag)[0]
               const matchingSideStartVertex = (directionIndex === 0) ? matchingSide.vertex0 : matchingSide.vertex1
               const matchingSideEndVertex = (directionIndex === 0) ? matchingSide.vertex1 : matchingSide.vertex0
@@ -276,11 +255,12 @@ export const insertTjunctions = (polygons) => {
                   } // if(distanceSquared < 1e-10)
                 } // if( (t > 0) && (t < 1) )
               } // if(endingSideStartVertexTag === endVertexTag)
-            } // for matchingSideIndex
+            } // for matchingSideTag
           } // for directionIndex
         } // if(sideTagToCheck in sideMap)
         if (doneWithSide) {
           sidesToCheck.delete(sideTagToCheck)
+          sideTagToCheck = pending.next().value
         }
       }
       if (!doneSomething) break
