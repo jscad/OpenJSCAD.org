@@ -9,24 +9,34 @@ import { splitPolygonByPlane } from './splitPolygonByPlane.js'
 // cached values to boost performance
 const splitResult = { type: 0, front: null, back: null }
 
-// # class PolygonTreeNode
-// This class manages hierarchical splits of polygons.
-// At the top is a root node which does not hold a polygon, only child PolygonTreeNodes.
-// Below that are zero or more 'top' nodes; each holds a polygon.
-// The polygons can be in different planes.
-// splitByPlane() splits a node by a plane. If the plane intersects the polygon,
-// two new child nodes are created holding the split polygon.
-// getPolygons() retrieves the polygons from the node. If for PolygonTreeNode the polygon is split but
-// the two split parts (child nodes) are still intact, then the unsplit polygon is returned.
-// This ensures that we can safely split a polygon into many fragments. If the fragments are untouched,
-// getPolygons() will return the original unsplit polygon instead of the fragments.
-// remove() removes a polygon from the node. Once a polygon is removed, the parent polygons are invalidated
-// since they are no longer intact.
+/**
+ * Class PolygonTreeNode
+ * Manages hierarchical splits of polygons.
+ *
+ * At the top is a root node which does not hold a polygon, only child PolygonTreeNodes.
+ * Below that are zero or more 'top' nodes; each holds a polygon.
+ * The polygons can be in different planes.
+ *
+ * - `splitByPlane()` splits a node by a plane. If the plane intersects the polygon,
+ *   two new child nodes are created holding the split polygon.
+ * - `getPolygons()` retrieves the polygons from the node. If for PolygonTreeNode the polygon is split
+ *   but the two split parts (child nodes) are still intact, then the unsplit polygon is returned.
+ *   This ensures that we can safely split a polygon into many fragments. If the fragments are untouched,
+ *   `getPolygons()` will return the original unsplit polygon instead of the fragments.
+ * - `remove()` removes a polygon from the node. Once a polygon is removed, the parent polygons are
+ *   invalidated since they are no longer intact.
+ */
 export class PolygonTreeNode {
-  // constructor creates the root node
+  /**
+   * Creates a new PolygonTreeNode (or root node when called with no arguments).
+   *
+   * @param {PolygonTreeNode} [parent] - parent node in the tree
+   * @param {Poly3} [polygon] - polygon held by this node
+   */
   constructor (parent, polygon) {
     this.parent = parent
     this.polygon = polygon
+    /** @type {Array<PolygonTreeNode>} */
     this.children = []
   }
 
@@ -172,7 +182,7 @@ export class PolygonTreeNode {
     // perform a quick check to see the plane is outside the bounds of the polygon
     const bounds = poly3.measureBoundingSphereAndCache(this.polygon)
     const sphereRadius = bounds[3] + EPS // ensure radius is LARGER then polygon
-    const d = vec3.dot(splane, bounds) - splane[3]
+    const d = splane[0] * bounds[0] + splane[1] * bounds[1] + splane[2] * bounds[2] - splane[3]
     if (d > sphereRadius) {
       frontNodes.push(this)
       return

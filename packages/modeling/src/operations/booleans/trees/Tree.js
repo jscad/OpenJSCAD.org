@@ -1,11 +1,19 @@
 import { Node } from './Node.js'
 import { PolygonTreeNode } from './PolygonTreeNode.js'
 
-// # class Tree
-// This is the root of a BSP tree.
-// This separate class for the root of the tree in order to hold the PolygonTreeNode root.
-// The actual tree is kept in this.rootnode
+/**
+ * Class Tree
+ * The root of a BSP tree.
+ *
+ * This separate class holds the `PolygonTreeNode` root (`this.polygonTree`),
+ * while the actual BSP tree is kept in `this.rootnode`.
+ */
 export class Tree {
+  /**
+   * Creates a new BSP tree, optionally populated with initial polygons.
+   *
+   * @param {Array<Poly3>} [polygons] - initial polygons to add to the tree
+   */
   constructor (polygons) {
     this.polygonTree = new PolygonTreeNode(null, null)
     this.rootnode = new Node(null)
@@ -47,6 +55,6 @@ export class Tree {
   }
 
   toString () {
-    return 'Tree: ' + this.polygonTree.toString('')
+    return 'Tree: ' + this.polygonTree.toString()
   }
 }

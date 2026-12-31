@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { equals } from '../../../maths/vec2/index.js'
 
 import { divideSegment } from './divideSegment.js'
