@@ -54,6 +54,8 @@ const geom2ToGeometries = (options, solid) => {
     const normals = positions.map((x) => [0, 0, -1])
     const indices = positions.map((x, i) => i)
     const transforms = solid.transforms ? mat4.clone(solid.transforms) : mat4.create()
+    // 2D data has no z, so drop the z output just as modeling does when applying transforms
+    transforms[2] = transforms[6] = transforms[14] = 0
 
     // FIXME positions should be Float32Array buffers to eliminate another conversion
     // FIXME normals should be Float32Array buffers to eliminate another conversion

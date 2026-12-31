@@ -63,3 +63,24 @@ test('geom2ToGeometries (solid with > 65000 sides)', (t) => {
   const geometries = geom2ToGeometries({ color: [1, 2, 3, 0.8] }, solid)
   t.is(geometries.length, 3)
 })
+
+test('geom2ToGeometries (transforms stay on the XY plane)', (t) => {
+  // tilted around X and translated by [5, 6, 7]
+  const c = 0.5
+  const s = 0.75
+  const transforms = [
+    1, 0, 0, 0,
+    0, c, s, 0,
+    0, -s, c, 0,
+    5, 6, 7, 1
+  ]
+  const solid = { sides: [[[0, 0], [1, 0]]], transforms: [...transforms] }
+  const geometries = geom2ToGeometries({ color: [1, 2, 3, 4] }, solid)
+  t.deepEqual(geometries[0].transforms, Float32Array.from([
+    1, 0, 0, 0,
+    0, c, 0, 0,
+    0, -s, c, 0,
+    5, 6, 0, 1
+  ]))
+  t.deepEqual(solid.transforms, transforms)
+})
