@@ -6,6 +6,7 @@ import * as mat4 from '../../maths/mat4/index.js'
  * @typedef {Object} Geom3
  * @property {Array} polygons - list of polygons, each polygon containing three or more vertices
  * @property {Mat4} transforms - transforms to apply to the polygons, see transform()
+ * @property {Color} [color] - color of the geometry
  *
  * @example
  * {

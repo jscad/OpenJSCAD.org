@@ -2,11 +2,11 @@
  * Determine if the given object is a 2D geometry.
  *
  * @param {any} object - the object to interrogate
- * @returns {boolean} true, if the object matches a geom2 based object
+ * @returns {object is Geom2} true, if the object matches a geom2 based object
  * @alias module:modeling/geom2.isA
  *
  * @example
- * const geometry = geom2.isA(geometry)
+ * if (geom2.isA(geometry)) { ... }
  */
 export const isA = (object) => {
   if (object && typeof object === 'object') {

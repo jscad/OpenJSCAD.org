@@ -26,7 +26,7 @@ export const clone = (out, polygon) => {
     delete out.plane
   }
   if (polygon.color) {
-    out.color = polygon.color.slice()
+    out.color = /** @type {Color} */ (polygon.color.slice())
   }
   return out
 }
