@@ -7,7 +7,7 @@ const triangulatePolygon = (epsilon, polygon, triangles) => {
   if (nv > 3) {
     if (nv > 4) {
       // split the polygon using a midpoint
-      const midpoint = [0, 0, 0]
+      const midpoint = vec3.create()
       polygon.vertices.forEach((vertex) => vec3.add(midpoint, midpoint, vertex))
       vec3.snap(midpoint, vec3.divide(midpoint, midpoint, [nv, nv, nv]), epsilon)
       for (let i = 0; i < nv; i++) {

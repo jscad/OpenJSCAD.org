@@ -154,7 +154,7 @@ export const insertTjunctions = (polygons) => {
         vertexTag = nextVertexTag
       }
     } else {
-      console.warn('warning: invalid polygon found during insertTjunctions')
+      // console.warn('warning: invalid polygon found during insertTjunctions')
     }
   }
 
