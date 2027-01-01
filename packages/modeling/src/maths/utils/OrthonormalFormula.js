@@ -15,14 +15,13 @@ export class OrthonormalFormula {
   constructor (plane) {
     // plane normal is one component
     this.plane = plane
-    const normal = /** @type {Vec3} */ (/** @type {unknown} */ (plane))
     // orthogonal vector to plane normal is one component
-    const rightVector = vec3.orthogonal(vec3.create(), normal)
-    this.v = vec3.normalize(rightVector, vec3.cross(rightVector, normal, rightVector))
+    const rightVector = vec3.orthogonal(vec3.create(), this.plane)
+    this.v = vec3.normalize(rightVector, vec3.cross(rightVector, this.plane, rightVector))
     // cross between plane normal and orthogonal vector is one component
-    this.u = vec3.cross(vec3.create(), this.v, normal)
+    this.u = vec3.cross(vec3.create(), this.v, this.plane)
 
-    this.planeOrigin = vec3.scale(vec3.create(), normal, plane[3])
+    this.planeOrigin = vec3.scale(vec3.create(), this.plane, plane[3])
 
     this.basisMap = new Map()
   }

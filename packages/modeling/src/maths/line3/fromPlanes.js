@@ -14,9 +14,7 @@ import { fromPointAndDirection } from './fromPointAndDirection.js'
  * @alias module:modeling/maths/line3.fromPlanes
  */
 export const fromPlanes = (out, plane1, plane2) => {
-  const normal1 = /** @type {Vec3} */ (/** @type {unknown} */ (plane1))
-  const normal2 = /** @type {Vec3} */ (/** @type {unknown} */ (plane2))
-  let direction = vec3.cross(vec3.create(), normal1, normal2)
+  let direction = vec3.cross(vec3.create(), plane1, plane2)
   let length = vec3.length(direction)
   if (length < EPS) {
     throw new Error('parallel planes do not intersect')
