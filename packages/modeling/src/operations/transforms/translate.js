@@ -8,9 +8,9 @@ import * as slice from '../../geometries/slice/index.js'
 
 /**
  * Translate the given objects using the given options.
- * @param {Array} offset - offset (vector) of which to translate the objects
- * @param {...Object} objects - the objects to translate
- * @return {Object|Array} the translated object, or a list of translated objects
+ * @param {Vec2|Vec3|Array<number>} offset - offset (vector) of which to translate the objects
+ * @param {...any} objects - the objects to translate
+ * @return {any} the translated object, or a list of translated objects
  * @alias module:modeling/transforms.translate
  *
  * @example
@@ -27,7 +27,7 @@ export const translate = (offset, ...objects) => {
     }
   }
 
-  const matrix = mat4.fromTranslation(mat4.create(), offset)
+  const matrix = mat4.fromTranslation(mat4.create(), /** @type {Vec3} */ (offset))
 
   const results = objects.map((object) => {
     if (geom3.isA(object)) return geom3.transform(matrix, object)
@@ -44,27 +44,27 @@ export const translate = (offset, ...objects) => {
 
 /**
  * Translate the given objects along the X axis using the given options.
- * @param {Number} offset - X offset of which to translate the objects
- * @param {...Object} objects - the objects to translate
- * @return {Object|Array} the translated object, or a list of translated objects
+ * @param {number} offset - X offset of which to translate the objects
+ * @param {...any} objects - the objects to translate
+ * @return {any} the translated object, or a list of translated objects
  * @alias module:modeling/transforms.translateX
  */
 export const translateX = (offset, ...objects) => translate([offset, 0, 0], ...objects)
 
 /**
  * Translate the given objects along the Y axis using the given options.
- * @param {Number} offset - Y offset of which to translate the geometries
- * @param {...Object} objects - the objects to translate
- * @return {Object|Array} the translated object, or a list of translated objects
+ * @param {number} offset - Y offset of which to translate the geometries
+ * @param {...any} objects - the objects to translate
+ * @return {any} the translated object, or a list of translated objects
  * @alias module:modeling/transforms.translateY
  */
 export const translateY = (offset, ...objects) => translate([0, offset, 0], ...objects)
 
 /**
  * Translate the given objects along the Z axis using the given options.
- * @param {Number} offset - Z offset of which to translate the geometries
- * @param {...Object} objects - the objects to translate
- * @return {Object|Array} the translated object, or a list of translated objects
+ * @param {number} offset - Z offset of which to translate the geometries
+ * @param {...any} objects - the objects to translate
+ * @return {any} the translated object, or a list of translated objects
  * @alias module:modeling/transforms.translateZ
  */
 export const translateZ = (offset, ...objects) => translate([0, 0, offset], ...objects)

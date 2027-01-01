@@ -8,9 +8,9 @@ import * as slice from '../../geometries/slice/index.js'
 
 /**
  * Scale the given objects using the given options.
- * @param {Array} factors - X, Y, Z factors by which to scale the objects
- * @param {...Object} objects - the objects to scale
- * @return {Object|Array} the scaled object, or a list of scaled objects
+ * @param {Vec2|Vec3|Array<number>} factors - X, Y, Z factors by which to scale the objects
+ * @param {...any} objects - the objects to scale
+ * @return {any} the scaled object, or a list of scaled objects
  * @alias module:modeling/transforms.scale
  *
  * @example
@@ -25,7 +25,7 @@ export const scale = (factors, ...objects) => {
 
   if (factors[0] <= 0 || factors[1] <= 0 || factors[2] <= 0) throw new Error('factors must be positive')
 
-  const matrix = mat4.fromScaling(mat4.create(), factors)
+  const matrix = mat4.fromScaling(mat4.create(), /** @type {Vec3} */ (factors))
 
   const results = objects.map((object) => {
     if (geom3.isA(object)) return geom3.transform(matrix, object)
@@ -42,27 +42,27 @@ export const scale = (factors, ...objects) => {
 
 /**
  * Scale the given objects about the X axis using the given options.
- * @param {Number} factor - X factor by which to scale the objects
- * @param {...Object} objects - the objects to scale
- * @return {Object|Array} the scaled object, or a list of scaled objects
+ * @param {number} factor - X factor by which to scale the objects
+ * @param {...any} objects - the objects to scale
+ * @return {any} the scaled object, or a list of scaled objects
  * @alias module:modeling/transforms.scaleX
  */
 export const scaleX = (factor, ...objects) => scale([factor, 1, 1], ...objects)
 
 /**
  * Scale the given objects about the Y axis using the given options.
- * @param {Number} factor - Y factor by which to scale the objects
- * @param {...Object} objects - the objects to scale
- * @return {Object|Array} the scaled object, or a list of scaled objects
+ * @param {number} factor - Y factor by which to scale the objects
+ * @param {...any} objects - the objects to scale
+ * @return {any} the scaled object, or a list of scaled objects
  * @alias module:modeling/transforms.scaleY
  */
 export const scaleY = (factor, ...objects) => scale([1, factor, 1], ...objects)
 
 /**
  * Scale the given objects about the Z axis using the given options.
- * @param {Number} factor - Z factor by which to scale the objects
- * @param {...Object} objects - the objects to scale
- * @return {Object|Array} the scaled object, or a list of scaled objects
+ * @param {number} factor - Z factor by which to scale the objects
+ * @param {...any} objects - the objects to scale
+ * @return {any} the scaled object, or a list of scaled objects
  * @alias module:modeling/transforms.scaleZ
  */
 export const scaleZ = (factor, ...objects) => scale([1, 1, factor], ...objects)

@@ -9,15 +9,15 @@ import * as slice from '../../geometries/slice/index.js'
 
 /**
  * Mirror the given objects using the given options.
- * @param {Object} options - options for mirror
- * @param {Array} [options.origin=[0,0,0]] - the origin of the plane
- * @param {Array} [options.normal=[0,0,1]] - the normal vector of the plane
- * @param {...Object} objects - the objects to mirror
- * @return {Object|Array} the mirrored object, or a list of mirrored objects
+ * @param {Object} [options] - options for mirror
+ * @param {Vec2|Vec3|Array<number>} [options.origin=[0, 0, 0]] - the origin of the plane
+ * @param {Vec2|Vec3|Array<number>} [options.normal=[0, 0, 1]] - the normal vector of the plane
+ * @param {...any} objects - the objects to mirror
+ * @return {any} the mirrored object, or a list of mirrored objects
  * @alias module:modeling/transforms.mirror
  *
  * @example
- * let myshape = mirror({normal: [0,0,10]}, cube({center: [0,0,15], radius: [20, 25, 5]}))
+ * let myshape = mirror({normal: [0, 0, 10]}, cube({center:, radius: [20, 25, 5]}))
  */
 export const mirror = (options, ...objects) => {
   const defaults = {
@@ -26,7 +26,8 @@ export const mirror = (options, ...objects) => {
   }
   const { origin, normal } = Object.assign({}, defaults, options)
 
-  const planeOfMirror = plane.fromNormalAndPoint(plane.create(), normal, origin)
+  const planeOfMirror = plane.fromNormalAndPoint(plane.create(), /** @type {Vec3} */ (normal), /** @type {Vec3} */ (origin))
+
   // verify the plane, i.e. check that the given normal was valid
   if (Number.isNaN(planeOfMirror[0])) {
     throw new Error('the given origin and normal do not define a proper plane')
@@ -49,24 +50,24 @@ export const mirror = (options, ...objects) => {
 
 /**
  * Mirror the given objects about the X axis.
- * @param {...Object} objects - the objects to mirror
- * @return {Object|Array} the mirrored object, or a list of mirrored objects
+ * @param {...any} objects - the objects to mirror
+ * @return {any} the mirrored object, or a list of mirrored objects
  * @alias module:modeling/transforms.mirrorX
  */
 export const mirrorX = (...objects) => mirror({ normal: [1, 0, 0] }, ...objects)
 
 /**
  * Mirror the given objects about the Y axis.
- * @param {...Object} objects - the geometries to mirror
- * @return {Object|Array} the mirrored object, or a list of mirrored objects
+ * @param {...any} objects - the geometries to mirror
+ * @return {any} the mirrored object, or a list of mirrored objects
  * @alias module:modeling/transforms.mirrorY
  */
 export const mirrorY = (...objects) => mirror({ normal: [0, 1, 0] }, ...objects)
 
 /**
  * Mirror the given objects about the Z axis.
- * @param {...Object} objects - the geometries to mirror
- * @return {Object|Array} the mirrored object, or a list of mirrored objects
+ * @param {...any} objects - the geometries to mirror
+ * @return {any} the mirrored object, or a list of mirrored objects
  * @alias module:modeling/transforms.mirrorZ
  */
 export const mirrorZ = (...objects) => mirror({ normal: [0, 0, 1] }, ...objects)

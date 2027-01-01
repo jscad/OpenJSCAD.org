@@ -6,14 +6,10 @@
   },
   "include": [
     "global.d.ts",
-    "src/colors/**/*.js",
-    "src/curves/**/*.js",
-    "src/geometries/**/*.js",
-    "src/maths/**/*.js",
-    "src/text/**/*.js",
-    "src/utils/**/*.js"
+    "src/**/*.js"
   ],
   "exclude": [
+    "src/connectors/**/*.js",
     "src/**/*.test.js"
   ]
 }
