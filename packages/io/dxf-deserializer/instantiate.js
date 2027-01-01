@@ -20,7 +20,7 @@ const instantiatePolygon = (obj, layers, options) => {
   vertices.push(maths.vec3.fromValues(obj.pptx, obj.ppty, obj.pptz))
   vertices.push(maths.vec3.fromValues(obj.sptx, obj.spty, obj.sptz))
   vertices.push(maths.vec3.fromValues(obj.tptx, obj.tpty, obj.tptz))
-  if (obj.fptx) {
+  if (obj.fptx !== undefined) {
     let pushit = false
     if (obj.tptx !== obj.fptx) { pushit = true }
     if (obj.tpty !== obj.fpty) { pushit = true }

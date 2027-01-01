@@ -1,5 +1,7 @@
 const test = require('ava')
 
+const { geometries } = require('@jscad/modeling')
+
 const countOf = require('../../test/helpers/countOf')
 
 const { deserialize } = require('../index')
@@ -296,4 +298,48 @@ ENDSEC`
   t.is(countOf('main', src1), 2)
   t.is(countOf('createPolygon', src1), 3)
   t.is(countOf('geom3.create', src1), 1)
+})
+
+test('ASCII DXF 3D FACE with fourth corner at X=0 keeps all corners', (t) => {
+  // a square in the XY plane, the fourth corner is (0, 10, 0)
+  const dxf = `0
+SECTION
+2
+ENTITIES
+0
+3DFACE
+8
+0
+10
+0.0
+20
+0.0
+30
+0.0
+11
+10.0
+21
+0.0
+31
+0.0
+12
+10.0
+22
+10.0
+32
+0.0
+13
+0.0
+23
+10.0
+33
+0.0
+0
+ENDSEC`
+  const src = deserialize({ filename: 'face-test', output: 'script' }, dxf)
+  t.is(countOf('[0,0,0],[10,0,0],[10,10,0],[0,10,0]', src), 1)
+
+  const objs = deserialize({ filename: 'face-test', output: 'geometry' }, dxf)
+  t.is(objs.length, 1)
+  t.deepEqual(geometries.geom3.toPoints(objs[0]), [[[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]]])
 })
