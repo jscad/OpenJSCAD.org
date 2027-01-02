@@ -12,7 +12,6 @@
     "node": "./src/index.js",
     "default": "./dist/jscad-modeling.js"
   },
-  "types": "src/index.d.ts",
   "scripts": {
     "build": "rollup --config",
     "coverage": "c8 --all --reporter=html --reporter=text npm test",
