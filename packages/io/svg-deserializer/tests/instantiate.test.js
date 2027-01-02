@@ -173,7 +173,8 @@ test('deserialize : instantiate svg (path: simple) to objects', (t) => {
   let observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   let shape = observed[0]
-  t.is(shape.sides.length, 1)
+  t.is(shape.sides.length, 3)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -191,7 +192,7 @@ test('deserialize : instantiate svg (path: simple) to objects', (t) => {
   observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   shape = observed[0]
-  t.is(shape.sides.length, 1)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -206,7 +207,7 @@ test('deserialize : instantiate svg (path: simple) to objects', (t) => {
   observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   shape = observed[0]
-  t.is(shape.sides.length, 1)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -221,7 +222,7 @@ test('deserialize : instantiate svg (path: simple) to objects', (t) => {
   observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   shape = observed[0]
-  t.is(shape.sides.length, 1)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -232,6 +233,34 @@ test('deserialize : instantiate svg (path: simple) to objects', (t) => {
 
 // ################################
 
+test('deserialize : instantiate closed subpaths as one transformed geom2 with a hole', (t) => {
+  const sourceSvg = `<svg width="20mm" height="20mm" viewBox="0 0 20 20">
+  <path transform="translate(5 2) scale(-2 3)" d="M0 0 V10 H10 V0 Z M2 2 H8 V8 H2 Z M12 12 L15 15"/>
+</svg>`
+
+  const shapes = deserializer.deserialize({ output: 'geometry', target: 'geom2' }, sourceSvg)
+  t.is(shapes.length, 1)
+  const shape = shapes[0]
+  t.notThrows(() => geometries.geom2.validate(shape))
+  t.is(shape.sides.length, 8)
+  t.true(shape.sides.every((side) => side.length === 2))
+  t.is(geometries.geom2.toOutlines(shape).length, 2)
+  t.is(measurements.measureArea(shape), (100 - 36) * 2 * 3)
+  t.deepEqual(measurements.measureBoundingBox(shape), [[-15, -32, 0], [5, -2, 0]])
+})
+
+test('deserialize : skip short subpaths and repeated vertices when building a geom2', (t) => {
+  const sourceSvg = `<svg width="10mm" height="10mm" viewBox="0 0 10 10">
+  <path d="M1 1 Z M2 2 L3 3 Z"/>
+  <path d="M4 4 L5 5 Z M0 0 V10 A0 0 0 0 1 0 10 H10 V0 Z"/>
+</svg>`
+
+  const shapes = deserializer.deserialize({ output: 'geometry', target: 'geom2' }, sourceSvg)
+  t.is(shapes.length, 1)
+  t.notThrows(() => geometries.geom2.validate(shapes[0]))
+  t.deepEqual(geometries.geom2.toOutlines(shapes[0]), [[[0, 0], [0, -10], [10, -10], [10, 0]]])
+})
+
 test('deserialize : instantiate svg (path: arc) to objects', (t) => {
   const sourceSvg = `<svg height="500" width="500">
   <path d="M 230 230 A 45 45 0 1 1 275 275 L 275 230 Z"/>
@@ -241,10 +270,10 @@ test('deserialize : instantiate svg (path: arc) to objects', (t) => {
   let observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 2)
   let shape = observed[0]
-  t.is(shape.sides.length, 1)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.true(geometries.geom2.isA(shape))
   shape = observed[1]
-  t.is(shape.sides.length, 1)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -272,7 +301,7 @@ test('deserialize : instantiate svg (path: with bezier) to objects', (t) => {
   let observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   let shape = observed[0]
-  t.is(shape.sides.length, 1)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -294,7 +323,7 @@ test('deserialize : instantiate svg (path: with bezier) to objects', (t) => {
   observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   shape = observed[0]
-  t.is(shape.sides.length, 1)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -310,7 +339,7 @@ test('deserialize : instantiate svg (path: with bezier) to objects', (t) => {
   observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   shape = observed[0]
-  t.is(shape.sides.length, 1)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -356,7 +385,7 @@ test('deserialize : instantiate svg (path: with bezier) to objects', (t) => {
   observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   shape = observed[0]
-  t.is(shape.sides.length, 1)
+  t.is(geometries.geom2.toOutlines(shape).length, 1)
   t.deepEqual(shape.color, [1, 0, 0, 1])
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -417,7 +446,7 @@ test('deserialize : instantiate svg produced by inkscape to objects', (t) => {
   let observed = deserializer.deserialize({ filename: 'inkscape', output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   let shape = observed[0]
-  t.is(shape.sides.length, 2)
+  t.is(geometries.geom2.toOutlines(shape).length, 2)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -440,7 +469,7 @@ test('deserialize : instantiate shape with a hole to objects', (t) => {
   let observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   let shape = observed[0]
-  t.is(shape.sides.length, 2)
+  t.is(geometries.geom2.toOutlines(shape).length, 2)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
@@ -463,7 +492,7 @@ test('deserialize : instantiate shape with a nested hole to objects', (t) => {
   let observed = deserializer.deserialize({ output: 'geometry', target: 'geom2', addMetaData: false }, sourceSvg)
   t.is(observed.length, 1)
   let shape = observed[0]
-  t.is(shape.sides.length, 4)
+  t.is(geometries.geom2.toOutlines(shape).length, 4)
   t.true(geometries.geom2.isA(shape))
 
   observed = deserializer.deserialize({ output: 'geometry', target: 'path', addMetaData: false }, sourceSvg)
