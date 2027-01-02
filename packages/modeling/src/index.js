@@ -1,6 +1,7 @@
 /**
  * @module modeling
  */
+export * from './global.js' // only to generate TS type definitions
 export * from './colors/index.js'
 export * from './curves/index.js'
 export * from './geometries/index.js'

@@ -3,11 +3,11 @@ import * as mat4 from '../../maths/mat4/index.js'
 /**
  * Represents a 2D geometry consisting of a list of ordered points.
  *
- * @typedef Path2
- * @type {Object}
+ * @typedef {Object} Path2
  * @property {Array<Vec2>} points - list of ordered points
  * @property {boolean} isClosed - true if the path is closed where start and end points are the same
  * @property {Mat4} transforms - transforms to apply to the points, see transform()
+ * @property {Color} [color] - color of the geometry
  * @property {Vec2} [lastBezierControlPoint] - last control point of a Bézier curve, if any
  *
  * @example
@@ -15,7 +15,7 @@ import * as mat4 from '../../maths/mat4/index.js'
  * {
  *   "points": [[0,0], [4,0], [4,3]],
  *   "isClosed": true,
- *   "transforms": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
+ *   "transforms":,
  * }
  */
 

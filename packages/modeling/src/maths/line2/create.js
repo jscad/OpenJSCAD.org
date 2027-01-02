@@ -5,7 +5,9 @@
  *
  * Equation: A Point (P) is on Line (L) if dot(L.normal, P) == L.distance
  *
- * The contents of the array are a normal [0,1] and a distance [2].
+ * The contents of the array are a normal [0,1] and a distance.
+ *
+ * @typedef {[number, number, number]} Line2
  */
 
 /**

@@ -3,8 +3,7 @@ import * as mat4 from '../../maths/mat4/index.js'
 /**
  * Represents a 2D geometry consisting of outlines, where each outline is an ordered list of points.
  *
- * @typedef Geom2
- * @type {Object}
+ * @typedef {Object} Geom2
  * @property {Array<Array<Vec2>>} outlines - list of outlines, where each outline is an ordered list of points
  * @property {Mat4} transforms - transforms to apply to the polygons, see transform()
  * @property {Color} [color] - color of the geometry
