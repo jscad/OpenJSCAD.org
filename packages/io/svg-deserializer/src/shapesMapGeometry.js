@@ -1,4 +1,4 @@
-const { geometries, primitives } = require('@jscad/modeling')
+const { geometries, maths, primitives } = require('@jscad/modeling')
 
 const { svg2cag, cagLengthX, cagLengthY, cagLengthP, reflect } = require('./helpers')
 
@@ -142,11 +142,13 @@ const shapesMapGeometry = (obj, objectify, params) => {
           // discard unclosed paths
           if (path.isClosed) {
             const points = geometries.path2.toPoints(path)
-            outlines.push(points)
+            // Skip zero-length sides, e.g. from a degenerate arc.
+            const outline = points.filter((point, i) => i === 0 || !maths.vec2.equals(point, points[i - 1]))
+            if (outline.length >= 3) outlines.push(outline)
           }
         })
         if (outlines.length === 0) return []
-        return geometries.geom2.create(outlines)
+        return primitives.polygon({ points: outlines })
       } else {
         return listofentries.map((entry) => entry[1])
       }
