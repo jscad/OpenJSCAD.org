@@ -18,7 +18,7 @@
     "coverage": "c8 --all --reporter=html --reporter=text npm test",
     "test": "ava 'src/**/*.test.js' --verbose --timeout 2m",
     "test:tsd": "tsc types/index.d.ts --noEmit --moduleResolution bundler --target ES2020",
-    "types": "tsc -p tsconfig.types.json",
+    "types": "tsc -p tsconfig.types.json && cat src/global.d.ts >> types/global.d.ts",
     "preversion": "npm run types && npm run test:tsd",
     "version": "npm run build && git add dist types"
   },
