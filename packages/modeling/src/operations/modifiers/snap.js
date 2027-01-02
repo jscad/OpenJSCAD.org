@@ -14,7 +14,7 @@ import { snapPolygons } from './snapPolygons.js'
 /*
  */
 const snapPath2 = (geometry) => {
-  const epsilon = measureEpsilon(geometry)
+  const epsilon = /** @type {number} */ (measureEpsilon(geometry))
   const points = path2.toPoints(geometry)
   const newPoints = points.map((point) => vec2.snap(vec2.create(), point, epsilon))
   // snap can produce duplicate points, remove those
@@ -24,7 +24,7 @@ const snapPath2 = (geometry) => {
 /*
  */
 const snapPath3 = (geometry) => {
-  const epsilon = measureEpsilon(geometry)
+  const epsilon = /** @type {number} */ (measureEpsilon(geometry))
   const vertices = path3.toVertices(geometry)
   const newVertices = vertices.map((vertice) => vec3.snap(vec3.create(), vertice, epsilon))
   // snap can produce duplicate points, remove those
@@ -34,7 +34,7 @@ const snapPath3 = (geometry) => {
 /*
  */
 const snapGeom2 = (geometry) => {
-  const epsilon = measureEpsilon(geometry)
+  const epsilon = /** @type {number} */ (measureEpsilon(geometry))
   const outlines = geom2.toOutlines(geometry)
   let newOutlines = outlines.map((outline) => {
     let prev = vec2.snap(vec2.create(), outline[outline.length - 1], epsilon)
@@ -57,7 +57,7 @@ const snapGeom2 = (geometry) => {
 /*
  */
 const snapGeom3 = (geometry) => {
-  const epsilon = measureEpsilon(geometry)
+  const epsilon = /** @type {number} */ (measureEpsilon(geometry))
   const polygons = geom3.toPolygons(geometry)
   const newPolygons = snapPolygons(epsilon, polygons)
   return geom3.create(newPolygons)

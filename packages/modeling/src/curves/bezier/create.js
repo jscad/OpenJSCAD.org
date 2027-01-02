@@ -2,12 +2,11 @@
  * Represents a Bézier easing function.
  *
  * @typedef {Object} Bezier
- * @property {Array} points - The control points for the Bézier curve. The first and last point will also be the start and end of the curve
- * @property {String} pointType - A reference to the type and dimensionality of the points that the curve was created from
- * @property {Number} dimensions - The dimensionality of the bezier
- * @property {Array} permutations - A pre-calculation of the bezier algorithm's co-efficients
- * @property {Array} tangentPermutations - A pre-calculation of the bezier algorithm's tangent co-efficients
- *
+ * @property {Array<number>|Array<Array<number>>} points - The control points for the Bézier curve. The first and last point will also be the start and end of the curve
+ * @property {string} pointType - A reference to the type and dimensionality of the points that the curve was created from
+ * @property {number} dimensions - The dimensionality of the bezier
+ * @property {Array<number>} permutations - A pre-calculation of the bezier algorithm's co-efficients
+ * @property {Array<number>} tangentPermutations - A pre-calculation of the bezier algorithm's tangent co-efficients
  */
 
 /**

@@ -2,7 +2,9 @@
  * Represents a convex 3D polygon consisting of a list of ordered vertices.
  *
  * @typedef {Object} Poly3
- * @property {Array} vertices - list of ordered vertices (3D)
+ * @property {Array<Vec3>} vertices - list of ordered vertices (3D)
+ * @property {Color} [color] - optional color
+ * @property {Plane} [plane] - optional plane, used internally for calculations
  *
  * @example
  * // data structure
@@ -14,11 +16,11 @@
 /**
  * Creates a new 3D polygon with initial values, or empty.
  *
- * @param {Array} [vertices] - a list of vertices (3D)
+ * @param {Array<Vec3>} [vertices] - a list of vertices (3D)
  * @returns {Poly3} a new polygon
  * @alias module:modeling/poly3.create
  *
  * @example
- * const polygon = poly3.create([[1, 0], [0, 1], [0, 0]])
+ * const polygon = poly3.create([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
  */
 export const create = (vertices = []) => ({ vertices })

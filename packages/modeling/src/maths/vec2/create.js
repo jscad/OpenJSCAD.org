@@ -1,6 +1,8 @@
 /**
  * Represents a two dimensional vector.
- * See fromValues().
+ * @see fromValues()
+ *
+ * @typedef {[number, number]} Vec2
  */
 
 /**

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /*
  * The smallest and simplest binary heap priority queue in JavaScript
  * Copyright (c) 2017, Vladimir Agafonkin

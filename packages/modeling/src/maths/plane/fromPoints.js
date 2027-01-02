@@ -2,15 +2,16 @@ import { normalize } from '../vec3/normalize.js'
 
 /**
  * Create a plane from the given points.
- * @see Newell's Method for Computing the Plane Equation of a Polygon
+ * @see Newells Method for Computing the Plane Equation of a Polygon
  *
  * @param {Plane} out - receiving plane
- * @param {Array} vertices - list of points on the plane
+ * @param {...Vec3} vertices - list of points on the plane
  * @returns {Plane} out
  * @alias module:modeling/maths/plane.fromPoints
  */
 export const fromPoints = (out, ...vertices) => {
   const len = vertices.length
+  const normal = /** @type {Vec3} */ (/** @type {unknown} */ (out))
 
   if (len === 3) {
     const a = vertices[0]
@@ -27,7 +28,7 @@ export const fromPoints = (out, ...vertices) => {
     out[0] = bay * caz - baz * cay
     out[1] = baz * cax - bax * caz
     out[2] = bax * cay - bay * cax
-    normalize(out, out)
+    normalize(normal, normal)
 
     // Distance from 0,0,0
     out[3] = out[0] * a[0] + out[1] * a[1] + out[2] * a[2]
@@ -53,7 +54,7 @@ export const fromPoints = (out, ...vertices) => {
   out[0] = nx
   out[1] = ny
   out[2] = nz
-  normalize(out, out)
+  normalize(normal, normal)
 
   // Distance from 0,0,0
   const v0 = vertices[0]

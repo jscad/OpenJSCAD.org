@@ -1,4 +1,4 @@
-import { add, copy, cross, dot, length, normalize, scale, subtract } from '../../../maths/vec3/index.js'
+import { add, copy, create, cross, dot, length, normalize, scale, subtract } from '../../../maths/vec3/index.js'
 
 /*
  * Original source from quickhull3d (https://github.com/mauriciopoppe/quickhull3d)
@@ -15,8 +15,8 @@ export const DELETED = 2
 
 export class Face {
   constructor () {
-    this.normal = []
-    this.centroid = []
+    this.normal = create()
+    this.centroid = create()
     // signed distance from face to the origin
     this.offset = 0
     // pointer to the vertex in a double linked list this face can see
@@ -46,12 +46,12 @@ export class Face {
     const e0 = this.edge
     const e1 = e0.next
     let e2 = e1.next
-    const v2 = subtract([], e1.head().point, e0.head().point)
-    const t = []
-    const v1 = []
+    const v2 = subtract(create(), e1.head().point, e0.head().point)
+    const t = create()
+    const v1 = create()
 
     this.nVertices = 2
-    this.normal = [0, 0, 0]
+    this.normal = create()
     while (e2 !== e0) {
       copy(v1, v2)
       subtract(v2, e2.head().point, e0.head().point)
@@ -63,7 +63,7 @@ export class Face {
     // normalize the vector, since we've already calculated the area
     // it's cheaper to scale the vector using this quantity instead of
     // doing the same operation again
-    this.normal = scale(this.normal, this.normal, 1 / this.area)
+    scale(this.normal, this.normal, 1 / this.area)
   }
 
   computeNormalMinArea (minArea) {
@@ -86,7 +86,7 @@ export class Face {
 
       const p1 = maxEdge.tail().point
       const p2 = maxEdge.head().point
-      const maxVector = subtract([], p2, p1)
+      const maxVector = subtract(create(), p2, p1)
       const maxLength = Math.sqrt(maxSquaredLength)
       // maxVector is normalized after this operation
       scale(maxVector, maxVector, 1 / maxLength)
@@ -101,7 +101,7 @@ export class Face {
   }
 
   computeCentroid () {
-    this.centroid = [0, 0, 0]
+    this.centroid = create()
     let edge = this.edge
     do {
       add(this.centroid, this.centroid, edge.head().point)

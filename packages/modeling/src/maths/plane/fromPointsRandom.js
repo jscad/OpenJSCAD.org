@@ -1,4 +1,4 @@
-import { EPS } from '../constants.js'
+import { EPS, NEPS } from '../constants.js'
 
 import * as vec3 from '../vec3/index.js'
 
@@ -25,8 +25,8 @@ export const fromPointsRandom = (out, a, b, c) => {
   }
 
   // calculate plane normal
-  const normal = vec3.cross(out, ba, ca)
-  if (vec3.length(normal) < EPS) {
+  const normal = vec3.cross(/** @type {Vec3} */ (/** @type {unknown} */ (out)), ba, ca)
+  if (vec3.length(normal) < NEPS) {
     // this would mean that ba == ca.negated()
     vec3.orthogonal(ca, ba)
     vec3.cross(normal, ba, ca)

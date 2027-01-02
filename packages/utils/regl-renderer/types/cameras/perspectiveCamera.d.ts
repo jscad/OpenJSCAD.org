@@ -1,19 +1,33 @@
-export namespace cameraState {
-  const view: Float32Array
-  const projection: Float32Array
-  const matrix: Float32Array
-  const near: number
-  const far: number
-  const up: number[]
-  const eye: Float32Array
-  const position: number[]
-  const target: number[]
-  const fov: number
-  const aspect: number
-  const viewport: number[]
-  const projectionType: string
-}
-export const cameraProps: {};
-export const defaults: any;
-export function setProjection(output: typeof cameraState | null, camera: typeof cameraState, input: { width: number; height: number }): typeof cameraState;
-export function update(output: typeof cameraState, camera?: typeof cameraState): typeof cameraState;
+export declare const cameraState: {
+    view: any;
+    projection: any;
+    matrix: any;
+    near: number;
+    far: number;
+    up: number[];
+    eye: Float32Array<ArrayBuffer>;
+    position: number[];
+    target: number[];
+    fov: number;
+    aspect: number;
+    viewport: number[];
+    projectionType: string;
+};
+export declare const cameraProps: {};
+export declare const defaults: {
+    view: any;
+    projection: any;
+    matrix: any;
+    near: number;
+    far: number;
+    up: number[];
+    eye: Float32Array<ArrayBuffer>;
+    position: number[];
+    target: number[];
+    fov: number;
+    aspect: number;
+    viewport: number[];
+    projectionType: string;
+};
+export declare const setProjection: (output: any, camera: any, input: any) => any;
+export declare const update: (output: any, camera: any) => any;

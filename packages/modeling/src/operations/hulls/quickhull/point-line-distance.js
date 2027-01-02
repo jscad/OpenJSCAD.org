@@ -1,4 +1,4 @@
-import { cross, subtract, squaredLength } from '../../../maths/vec3/index.js'
+import { cross, fromValues, subtract, squaredLength } from '../../../maths/vec3/index.js'
 
 /*
  * Original source from quickhull3d (https://github.com/mauriciopoppe/quickhull3d)
@@ -22,9 +22,9 @@ const distanceSquared = (p, a, b) => {
   //  |ap x s| = s * h
   //  h = |ap x s| / s
   //
-  const ab = []
-  const ap = []
-  const cr = []
+  const ab = fromValues(0, 0, 0)
+  const ap = fromValues(0, 0, 0)
+  const cr = fromValues(0, 0, 0)
   subtract(ab, b, a)
   subtract(ap, p, a)
   const area = squaredLength(cross(cr, ap, ab))

@@ -7,19 +7,18 @@ import { measureVolume } from './measureVolume.js'
  *
  * Note: This measurement will not account for overlapping geometry
  *
- * @param {...Object} geometries - the geometries to measure
- * @return {Number} the aggregate volume of the given geometries.
+ * @param {...Geometry} geometries - the geometries to measure
+ * @returns {number} the aggregate volume of the given geometries
  * @alias module:modeling/measurements.measureAggregateVolume
  *
  * @example
- * let totalVolume = measureAggregateVolume(sphere(),cube())
+ * let totalVolume = measureAggregateVolume(sphere(), cube())
  */
 export const measureAggregateVolume = (...geometries) => {
   geometries = flatten(geometries)
   const volumes = measureVolume(geometries)
-  if (geometries.length === 1) {
+  if (!Array.isArray(volumes)) {
     return volumes
   }
-  const result = 0
-  return volumes.reduce((result, volume) => result + volume, result)
+  return volumes.reduce((result, volume) => result + volume, 0)
 }

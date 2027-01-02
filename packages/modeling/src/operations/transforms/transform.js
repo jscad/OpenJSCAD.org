@@ -7,12 +7,12 @@ import * as slice from '../../geometries/slice/index.js'
 /**
  * Transform the given objects using the given matrix.
  * @param {Mat4} matrix - a transformation matrix
- * @param {...Object} objects - the objects to transform
- * @return {Object|Array} the transformed object, or a list of transformed objects
+ * @param {...any} objects - the objects to transform
+ * @return {any} the transformed object, or a list of transformed objects
  * @alias module:modeling/transforms.transform
  *
  * @example
- * const newSphere = transform(mat4.rotateX(TAU / 8), sphere())
+ * const newSphere = transform(mat4.rotateX(mat4.create(), TAU / 8), sphere())
  */
 export const transform = (matrix, ...objects) => {
   // TODO how to check that the matrix is REAL?

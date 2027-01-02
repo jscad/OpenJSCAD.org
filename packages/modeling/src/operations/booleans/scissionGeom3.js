@@ -36,7 +36,12 @@ export const scissionGeom3 = (geometry) => {
       const mapping = indexesPerVertex.get(key)
       indexes = indexes.concat(mapping)
     })
-    return { e: 1, d: sortNb(indexes) } // for each polygon, push the list of indexes
+    // for each polygon, push the list of indexes
+    return {
+      e: 1,
+      d: sortNb(indexes),
+      indexes: /** @type {Array<boolean> | null} */ (null)
+    }
   })
 
   indexesPerVertex.clear()

@@ -5,6 +5,8 @@ import * as poly3 from '../../geometries/poly3/index.js'
 
 import { reTesselateCoplanarPolygons } from './reTesselateCoplanarPolygons.js'
 
+const cache = new WeakSet()
+
 /*
   After boolean operations all coplanar polygon fragments are joined by a retesselating
   operation. geom3.reTesselate(geom).
@@ -14,9 +16,7 @@ import { reTesselateCoplanarPolygons } from './reTesselateCoplanarPolygons.js'
   (making sure that we will end up with convex polygons).
 */
 export const retessellate = (geometry) => {
-  if (geometry.isRetesselated) {
-    return geometry
-  }
+  if (cache.has(geometry)) return geometry
 
   // FIXME this is creating new polygons
   const polygons = geom3.toPolygons(geometry).map((polygon, index) => ({ vertices: polygon.vertices, plane: poly3.plane(polygon), index: index }))
@@ -35,8 +35,7 @@ export const retessellate = (geometry) => {
   })
 
   const result = geom3.create(destPolygons)
-  result.isRetesselated = true
-
+  cache.add(result)
   return result
 }
 

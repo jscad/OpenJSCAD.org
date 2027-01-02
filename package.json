@@ -1,6 +1,6 @@
 {
   "name": "@jscad/openjscad",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "",
   "homepage": "https://openjscad.xyz/",
   "repository": "https://github.com/jscad/OpenJSCAD.org",
@@ -10,12 +10,13 @@
     "coverage": "lerna run --concurrency 1 --stream coverage",
     "test": "lerna run --stream test",
     "test:tsd": "lerna run test:tsd",
+    "types": "lerna run types --stream",
     "lint": "npx eslint",
     "changed": "lerna changed",
     "graph": "lerna list --graph",
     "list": "lerna ls",
     "build": "lerna run --stream build",
-    "preversion": "npm run test && npm run test:tsd && npm run docs",
+    "preversion": "npm run test && npm run types && npm run test:tsd && npm run docs",
     "publish": "lerna publish prepatch --include-merged-tags --no-private --no-push --conventional-prerelease --dist-tag alpha --pre-dist-tag alpha",
     "publish-dryrun": "lerna version prepatch --include-merged-tags --no-private --no-push --conventional-prerelease"
   },
@@ -58,24 +59,12 @@
     "eslint": "^10.7.0",
     "globals": "^17.7.0",
     "jsdoc": "^4.0.5",
-    "tsd": "^0.33.0"
+    "tsd": "^0.33.0",
+    "typescript": "^7.1.2"
   },
   "collective": {
     "type": "opencollective",
     "url": "https://opencollective.com/openjscad",
     "logo": "https://opencollective.com/openjscad/logo.txt"
-  },
-  "standardx": {
-    "ignore": [
-      "**/dist/",
-      "**/old/",
-      "**/ui/csg-viewer",
-      "**/io/scad-deserializer",
-      "**/io/gcode-deserializer"
-    ],
-    "env": {
-      "browser": true,
-      "node": true
-    }
   }
 }

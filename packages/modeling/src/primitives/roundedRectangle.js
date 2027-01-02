@@ -12,15 +12,15 @@ import { rectangle } from './rectangle.js'
  * Construct an axis-aligned rectangle in two dimensional space with rounded corners.
  *
  * @param {Object} [options] - options for construction
- * @param {Array} [options.center=[0,0]] - center of rounded rectangle
- * @param {Array} [options.size=[2,2]] - dimension of rounded rectangle; width and length
- * @param {Number} [options.roundRadius=0.2] - round radius of corners
- * @param {Number} [options.segments=32] - number of segments to create per full rotation
+ * @param {Vec2} [options.center=[0, 0]] - center of rounded rectangle
+ * @param {Vec2} [options.size=[2, 2]] - dimension of rounded rectangle; width and length
+ * @param {number} [options.roundRadius=0.2] - round radius of corners
+ * @param {number} [options.segments=32] - number of segments to create per full rotation
  * @returns {Geom2} new 2D geometry
  * @alias module:modeling/primitives.roundedRectangle
  *
  * @example
- * let myshape = roundedRectangle({size: [10, 20], roundRadius: 2})
+ * let myshape = roundedRectangle({ size:, roundRadius: 2 })
  */
 export const roundedRectangle = (options = {}) => {
   let {
@@ -42,18 +42,19 @@ export const roundedRectangle = (options = {}) => {
   // if roundRadius is zero, return rectangle
   if (roundRadius === 0) return rectangle({ center, size })
 
-  size = size.map((v) => v / 2) // convert to radius
+  // convert to radius
+  const radius = [size[0] / 2, size[1] / 2]
 
-  if (roundRadius > (size[0] - EPS) ||
-      roundRadius > (size[1] - EPS)) throw new Error('roundRadius must be smaller than the radius of all dimensions')
+  if (roundRadius > (radius[0] - EPS) ||
+      roundRadius > (radius[1] - EPS)) throw new Error('roundRadius must be smaller than the radius of all dimensions')
 
   const cornerSegments = Math.floor(segments / 4)
 
   // create sets of points that define the corners
-  const corner0 = vec2.add(vec2.create(), center, [size[0] - roundRadius, size[1] - roundRadius])
-  const corner1 = vec2.add(vec2.create(), center, [roundRadius - size[0], size[1] - roundRadius])
-  const corner2 = vec2.add(vec2.create(), center, [roundRadius - size[0], roundRadius - size[1]])
-  const corner3 = vec2.add(vec2.create(), center, [size[0] - roundRadius, roundRadius - size[1]])
+  const corner0 = vec2.add(vec2.create(), center, [radius[0] - roundRadius, radius[1] - roundRadius])
+  const corner1 = vec2.add(vec2.create(), center, [roundRadius - radius[0], radius[1] - roundRadius])
+  const corner2 = vec2.add(vec2.create(), center, [roundRadius - radius[0], roundRadius - radius[1]])
+  const corner3 = vec2.add(vec2.create(), center, [radius[0] - roundRadius, roundRadius - radius[1]])
   const corner0Points = []
   const corner1Points = []
   const corner2Points = []

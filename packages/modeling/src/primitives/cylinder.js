@@ -7,15 +7,15 @@ import * as geom3 from '../geometries/geom3/index.js'
  *
  * @see [cylinderElliptic]{@link module:modeling/primitives.cylinderElliptic} for more options
  * @param {Object} [options] - options for construction
- * @param {Array} [options.center=[0,0,0]] - center of cylinder
- * @param {Number} [options.height=2] - height of cylinder
- * @param {Number} [options.radius=1] - radius of cylinder (at both start and end)
- * @param {Number} [options.segments=32] - number of segments to create per full rotation
+ * @param {Vec3} [options.center=[0, 0, 0]] - center of cylinder
+ * @param {number} [options.height=2] - height of cylinder
+ * @param {number} [options.radius=1] - radius of cylinder (at both start and end)
+ * @param {number} [options.segments=32] - number of segments to create per full rotation
  * @returns {Geom3} new geometry
  * @alias module:modeling/primitives.cylinder
  *
  * @example
- * let myshape = cylinder({height: 2, radius: 10})
+ * let myshape = cylinder({ height: 2, radius: 10 })
  */
 export const cylinder = (options = {}) => {
   const {
@@ -30,13 +30,11 @@ export const cylinder = (options = {}) => {
   // if size is zero return empty geometry
   if (height === 0 || radius === 0) return geom3.create()
 
-  const newOptions = {
+  return cylinderElliptic({
     center,
     height,
     startRadius: [radius, radius],
     endRadius: [radius, radius],
     segments
-  }
-
-  return cylinderElliptic(newOptions)
+  })
 }

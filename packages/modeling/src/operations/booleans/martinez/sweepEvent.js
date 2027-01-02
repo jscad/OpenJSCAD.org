@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { NORMAL } from './edgeType.js'
 
 export class SweepEvent {

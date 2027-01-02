@@ -22,14 +22,18 @@ const createAxisBasis = (normAxis) => {
 
   // Aligned with +Z: exact match for mat4.fromXRotation(TAU / 4)
   if (az > 1 - NEPS) {
+    /** @type {Vec3} */
     const ux = [1.0, 0.0, 0.0]
+    /** @type {Vec3} */
     const uy = [0.0, 0.0, 1.0]
     return { ux, uy, uz: vec3.cross(vec3.create(), ux, uy) }
   }
 
   // Anti-parallel to +Z (-Z): 180-degree flip around X to avoid 1 / (1 + az) singularity
   if (az < -1 + NEPS) {
+    /** @type {Vec3} */
     const ux = [1.0, 0.0, 0.0]
+    /** @type {Vec3} */
     const uy = [0.0, 0.0, -1.0]
     return { ux, uy, uz: vec3.cross(vec3.create(), ux, uy) }
   }
@@ -37,7 +41,9 @@ const createAxisBasis = (normAxis) => {
   // General case: shortest-arc rotation from [0.0, 0.0, 1.0] to [ax, ay, az] applied to the
   // tilted base frame, where k = 1 / (1 + cos(theta)) = 1 / (1 + az)
   const k = 1 / (1 + az)
+  /** @type {Vec3} */
   const ux = [1 - k * ax * ax, -k * ax * ay, -ax]
+  /** @type {Vec3} */
   const uy = [ax, ay, az]
   return { ux, uy, uz: vec3.cross(vec3.create(), ux, uy) }
 }
@@ -154,7 +160,7 @@ const extrudeRotateGeom2 = (normAxis, segments, startAngle, angle, overflow, geo
   const pinnedContours = baseSlice.contours.map((contour) =>
     contour.map((v) =>
       Math.abs(v[0]) <= epsilon
-        ? [ax * v[1] + 0, ay * v[1] + 0, az * v[1] + 0]
+        ? /** @type {Vec3} */ ([ax * v[1] + 0, ay * v[1] + 0, az * v[1] + 0])
         : null
     )
   )
@@ -209,12 +215,12 @@ const extrudeRotateGeom2 = (normAxis, segments, startAngle, angle, overflow, geo
  * Rotate extrude the given geometry using the given options.
  *
  * @param {Object} options - options for extrusion
- * @param {Array} [options.axis=[0.0, 0.0, 1.0]] - axis of rotation (3D vector from the origin)
- * @param {Number} [options.angle=TAU] - angle of the extrusion (RADIANS)
- * @param {Number} [options.startAngle=0] - start angle of the extrusion (RADIANS)
- * @param {String} [options.overflow='cap'] - what to do with points outside of bounds (+ / - x) :
+ * @param {Vec3} [options.axis=[0.0, 0.0, 1.0]] - axis of rotation (3D vector from the origin)
+ * @param {number} [options.angle=TAU] - angle of the extrusion (RADIANS)
+ * @param {number} [options.startAngle=0] - start angle of the extrusion (RADIANS)
+ * @param {'cap'} [options.overflow='cap'] - what to do with points outside of bounds (+ / - x) :
  * defaults to capping those points to 0 (only supported behaviour for now)
- * @param {Number} [options.segments=12] - number of segments of the extrusion
+ * @param {number} [options.segments=12] - number of segments of the extrusion
  * @param {Geom2} geometry - the 2D geometry to extrude
  * @returns {Geom3} the extruded geometry
  * @alias module:modeling/extrusions.extrudeRotate

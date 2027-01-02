@@ -8,7 +8,7 @@ import { rotate } from './rotate.js'
  * The normal value is the given vector rotated 90 degrees.
  *
  * @param {Vec2} out - receiving vector
- * @param {Vec2} vector - given value
+ * @param {Vec2|Vec3} vector - given value
  * @returns {Vec2} out
  * @alias module:modeling/maths/vec2.normal
  */

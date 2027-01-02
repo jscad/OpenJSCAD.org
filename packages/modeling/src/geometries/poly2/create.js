@@ -2,7 +2,7 @@
  * Represents a 2D polygon consisting of a list of ordered points.
  *
  * @typedef {Object} Poly2
- * @property {Array} points - list of ordered points (2D)
+ * @property {Array<Vec2>} points - list of ordered points (2D)
  *
  * @example
  * // data structure

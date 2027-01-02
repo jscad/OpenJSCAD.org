@@ -7,15 +7,17 @@ import * as poly3 from '../../../geometries/poly3/index.js'
 
 import { splitLineSegmentByPlane } from './splitLineSegmentByPlane.js'
 
-/*
+/**
+ * @typedef {Object} SplitResult
+ * @property {number} type
+ * @property {Poly3 | null} front
+ * @property {Poly3 | null} back
+ */
+
+/**
  * Split the given polygon by the given plane.
  *
- * @@param (Object} result - object of which to update with the result
- * @param {Plane} splane - plane to split across
- * @param {Poly3} ploygon - polygon of which to split
- * @returns none
- *
- * The result is updated in place to improve performance (no allocation)
+ * The result is updated in place to improve performance (no allocation):
  *   result.type:
  *     0: coplanar-front
  *     1: coplanar-back
@@ -23,9 +25,14 @@ import { splitLineSegmentByPlane } from './splitLineSegmentByPlane.js'
  *     3: back
  *     4: spanning
  *
- * In case the polygon is spanning (4)
- *   result.front contains null or a ploygon (front part)
+ * In case the polygon is spanning (4):
+ *   result.front contains null or a polygon (front part)
  *   result.back contains null or a polygon (back part)
+ *
+ * @param {SplitResult} result - object to update with the result
+ * @param {Plane} splane - plane to split across
+ * @param {Poly3} polygon - polygon to split
+ * @returns {SplitResult} the updated result object
  */
 export const splitPolygonByPlane = (result, splane, polygon) => {
   const vertices = polygon.vertices
@@ -34,12 +41,13 @@ export const splitPolygonByPlane = (result, splane, polygon) => {
   if (plane.equals(pplane, splane)) {
     result.type = 0
   } else {
+    const snormal = /** @type {Vec3} */ (/** @type {unknown} */ (splane))
     let hasFront = false
     let hasBack = false
     const vertexIsBack = []
     const MINEPS = -EPS
     for (let i = 0; i < numVertices; i++) {
-      const t = vec3.dot(splane, vertices[i]) - splane[3]
+      const t = vec3.dot(snormal, vertices[i]) - splane[3]
       const isback = (t < MINEPS)
       vertexIsBack.push(isback)
       if (t > EPS) hasFront = true
@@ -48,7 +56,8 @@ export const splitPolygonByPlane = (result, splane, polygon) => {
 
     if ((!hasFront) && (!hasBack)) {
       // all points coplanar
-      const t = vec3.dot(splane, pplane)
+      const pnormal = /** @type {Vec3} */ (/** @type {unknown} */ (pplane))
+      const t = vec3.dot(snormal, pnormal)
       result.type = (t >= 0) ? 0 : 1
     } else if (!hasBack) {
       // points only front of the plane

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /*
  * Follows "An implementation of top-down splaying"
  * by D. Sleator <sleator@cs.cmu.edu> March 1992

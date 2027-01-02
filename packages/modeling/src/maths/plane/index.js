@@ -3,6 +3,8 @@
  * and distance from 0,0,0.
  * @see {@link plane} for data structure information.
  * @module modeling/maths/plane
+ *
+ * @typedef {[number, number, number, number]} Plane
  */
 
 /**

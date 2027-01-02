@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { SweepEvent } from './sweepEvent.js'
 import { compareEvents } from './compareEvents.js'
 

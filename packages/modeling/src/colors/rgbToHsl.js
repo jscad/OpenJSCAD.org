@@ -5,17 +5,17 @@ import { flatten } from '../utils/flatten.js'
  *
  * @see http://en.wikipedia.org/wiki/HSL_color_space.
  * @see http://axonflux.com/handy-rgb-to-hsl-and-rgb-to-hsv-color-model-c
- * @param {...Number|Array} values - RGB or RGBA color values
- * @return {Array} HSL or HSLA color values
+ * @param {...number|Array<number>} values - RGB or RGBA color values
+ * @returns {Array<number>} HSL or HSLA color values
  * @alias module:modeling/colors.rgbToHsl
  */
 export const rgbToHsl = (...values) => {
-  values = flatten(values)
-  if (values.length < 3) throw new Error('values must contain R, G and B values')
+  const rgb = flatten(values)
+  if (rgb.length < 3) throw new Error('values must contain R, G and B values')
 
-  const r = values[0]
-  const g = values[1]
-  const b = values[2]
+  const r = rgb[0]
+  const g = rgb[1]
+  const b = rgb[2]
 
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
@@ -44,9 +44,9 @@ export const rgbToHsl = (...values) => {
     h /= 6
   }
 
-  if (values.length > 3) {
+  if (rgb.length > 3) {
     // add alpha value if provided
-    const a = values[3]
+    const a = rgb[3]
     return [h, s, l, a]
   }
   return [h, s, l]

@@ -1,0 +1,11 @@
+/**
+ * Determine if the given object is a 2D polygon.
+ *
+ * @param {Object} object - the object to interrogate
+ * @returns {Boolean} true if the object matches a poly2
+ * @alias module:modeling/poly2.isA
+ *
+ * @example
+ * if (poly2.isA(geometry)) { ... }
+ */
+export declare const isA: (object: any) => boolean;

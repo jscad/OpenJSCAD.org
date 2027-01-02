@@ -1,6 +1,8 @@
 /**
  * Represents a three dimensional vector.
- * See fromValues().
+ * @see fromValues()
+ *
+ * @typedef {[number, number, number]} Vec3
  */
 
 /**

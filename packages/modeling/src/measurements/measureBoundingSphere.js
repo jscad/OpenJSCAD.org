@@ -33,9 +33,11 @@ const measureCached = (geometry, measureFn) => {
   return boundingSphere
 }
 
-/*
+/**
  * Measure the bounding sphere of the given 2D points.
- * @return {[[x, y, z], radius]} the bounding sphere for the points
+ *
+ * @param {Array<Vec2>} points - the 2D points to measure
+ * @returns {BoundingSphere} the bounding sphere for the points
  */
 const measureBoundingSphereOfPoints = (points) => {
   const centroid = vec3.create()
@@ -43,18 +45,25 @@ const measureBoundingSphereOfPoints = (points) => {
 
   if (points.length > 0) {
     // calculate the centroid of the geometry
-    let numPoints = 0
-    const temp = vec3.create()
-    points.forEach((point) => {
-      vec3.add(centroid, centroid, vec3.fromVec2(temp, point, 0))
-      numPoints++
-    })
-    vec3.scale(centroid, centroid, 1 / numPoints)
+    let cx = 0
+    let cy = 0
+    for (let i = 0; i < points.length; i++) {
+      cx += points[i][0]
+      cy += points[i][1]
+    }
+    const invCount = 1 / points.length
+    cx *= invCount
+    cy *= invCount
+    centroid[0] = cx
+    centroid[1] = cy
 
     // find the farthest point from the centroid
-    points.forEach((point) => {
-      radius = Math.max(radius, vec2.squaredDistance(centroid, point))
-    })
+    for (let i = 0; i < points.length; i++) {
+      const dx = cx - points[i][0]
+      const dy = cy - points[i][1]
+      const d2 = dx * dx + dy * dy
+      if (d2 > radius) radius = d2
+    }
     radius = Math.sqrt(radius)
   }
 

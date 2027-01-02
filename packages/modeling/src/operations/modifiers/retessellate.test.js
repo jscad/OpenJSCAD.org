@@ -13,7 +13,6 @@ test('geom3: retessellate() should create proper geometry from empty geometries'
   const ret1 = retessellate(obj1)
   const exp1 = {
     polygons: [],
-    isRetesselated: true,
     transforms: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
   }
   t.deepEqual(ret1, exp1)

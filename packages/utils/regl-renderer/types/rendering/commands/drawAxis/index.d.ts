@@ -1,4 +1,1 @@
-import { DefaultContext, DrawCommand, Regl } from 'regl'
-
-export = drawAxis;
-declare function drawAxis(regl: Regl, params: any): (props: any) => DrawCommand<DefaultContext, {}>;
+export declare const drawAxis: (regl: any, params: any) => (props: any) => any;

@@ -1,3 +1,5 @@
+import * as vec4 from '../../maths/vec4/index.js'
+
 const cache = new WeakMap()
 
 /**
@@ -64,7 +66,7 @@ export const measureBoundingSphereAndCache = (polygon) => {
   const boundingSphere = cache.get(polygon)
   if (boundingSphere) return boundingSphere
 
-  const out = [0, 0, 0, 0]
+  const out = vec4.create()
   measureBoundingSphere(out, polygon)
 
   cache.set(polygon, out)

@@ -1,6 +1,6 @@
 import { distance, squaredDistance } from '../../../maths/vec3/index.js'
 
-/*
+/**
  * Original source from quickhull3d (https://github.com/mauriciopoppe/quickhull3d)
  * Copyright (c) 2015 Mauricio Poppe
  *

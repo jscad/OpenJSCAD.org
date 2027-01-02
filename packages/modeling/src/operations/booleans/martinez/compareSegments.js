@@ -1,3 +1,4 @@
+// @ts-nocheck
 /*
  * Implementation of the Martinez 2D polygon clipping algorithm
  * Copyright (c) 2018 Alexander Milevski

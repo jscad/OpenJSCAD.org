@@ -1,3 +1,4 @@
+// @ts-nocheck
 export class Contour {
   constructor () {
     this.points = []

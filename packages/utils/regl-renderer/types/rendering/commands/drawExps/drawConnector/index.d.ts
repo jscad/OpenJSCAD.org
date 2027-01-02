@@ -1,2 +1,1 @@
-export = drawConnector;
-declare function drawConnector(regl: any, params: any): () => void;
+export declare const drawConnector: (regl: any, params: any) => () => void;

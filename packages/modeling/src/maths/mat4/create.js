@@ -1,6 +1,13 @@
 /**
  * Represents a 4x4 matrix which is column-major (when typed out it looks row-major).
- * See fromValues().
+ * @see fromValues().
+ *
+ * @typedef {[
+ *   number, number, number, number,
+ *   number, number, number, number,
+ *   number, number, number, number,
+ *   number, number, number, number
+ * ]} Mat4
  */
 
 /**

@@ -1,6 +1,8 @@
 /**
  * Represents a four dimensional vector.
- * See fromValues().
+ * @see fromValues()
+ *
+ * @typedef {[number, number, number, number]} Vec4
  */
 
 /**

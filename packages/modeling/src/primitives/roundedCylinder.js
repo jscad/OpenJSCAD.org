@@ -14,11 +14,11 @@ import { cylinder } from './cylinder.js'
  * Construct a Z axis-aligned solid cylinder in three dimensional space with rounded ends.
  *
  * @param {Object} [options] - options for construction
- * @param {Array} [options.center=[0,0,0]] - center of cylinder
- * @param {Number} [options.height=2] - height of cylinder
- * @param {Number} [options.radius=1] - radius of cylinder
- * @param {Number} [options.roundRadius=0.2] - radius of rounded edges
- * @param {Number} [options.segments=32] - number of segments to create per full rotation
+ * @param {Vec3} [options.center=[0, 0, 0]] - center of cylinder
+ * @param {number} [options.height=2] - height of cylinder
+ * @param {number} [options.radius=1] - radius of cylinder
+ * @param {number} [options.roundRadius=0.2] - radius of rounded edges
+ * @param {number} [options.segments=32] - number of segments to create per full rotation
  * @returns {Geom3} new 3D geometry
  * @alias module:modeling/primitives.roundedCylinder
  *
@@ -47,8 +47,8 @@ export const roundedCylinder = (options = {}) => {
   // if roundRadius is zero, return cylinder
   if (roundRadius === 0) return cylinder({ center, height, radius })
 
-  const start = [0, 0, -(height / 2)]
-  const end = [0, 0, height / 2]
+  const start = vec3.fromValues(0, 0, -(height / 2))
+  const end = vec3.fromValues(0, 0, height / 2)
   const direction = vec3.subtract(vec3.create(), end, start)
   const length = vec3.length(direction)
 

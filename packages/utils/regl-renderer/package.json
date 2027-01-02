@@ -5,20 +5,23 @@
   "homepage": "https://openjscad.xyz/",
   "repository": "https://github.com/jscad/OpenJSCAD.org",
   "type": "module",
+  "types": "./types/index.d.ts",
   "main": "./src/index.js",
   "exports": {
+    "types": "./types/index.d.ts",
     "node": "./src/index.js",
     "default": "./dist/jscad-regl-renderer.js"
   },
-  "types": "types",
   "scripts": {
     "build": "rollup --config",
     "coverage": "c8 --all --reporter=html --reporter=text npm test",
     "dev": "http-server",
     "demo-cli": "node ./demo-cli.js",
     "test": "ava 'src/**/*.test.js' --verbose --timeout 2m",
-    "test:tsd": "tsd",
-    "version": "npm run build && git add dist"
+    "test:tsd": "tsc types/index.d.ts --noEmit --moduleResolution bundler --target ES2020",
+    "types": "tsc -p tsconfig.types.json",
+    "preversion": "npm run types && npm run test:tsd",
+    "version": "npm run build && git add dist types"
   },
   "contributors": [
     {

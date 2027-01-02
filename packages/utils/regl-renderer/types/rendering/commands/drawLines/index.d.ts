@@ -1,4 +1,1 @@
-import { DefaultContext, DrawCommand, Regl } from 'regl'
-
-export = drawLines;
-declare function drawLines(regl: Regl, params?: {}): DrawCommand<DefaultContext, {}>;
+export declare const drawLines: (regl: any, params?: {}) => any;

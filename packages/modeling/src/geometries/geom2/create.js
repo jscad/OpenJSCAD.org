@@ -3,10 +3,10 @@ import * as mat4 from '../../maths/mat4/index.js'
 /**
  * Represents a 2D geometry consisting of outlines, where each outline is an ordered list of points.
  *
- * @typedef Geom2
- * @type {Object}
- * @property {Array} outlines - list of outlines, where each outline is an ordered list of points
+ * @typedef {Object} Geom2
+ * @property {Array<Array<Vec2>>} outlines - list of outlines, where each outline is an ordered list of points
  * @property {Mat4} transforms - transforms to apply to the polygons, see transform()
+ * @property {Color} [color] - color of the geometry
  *
  * @example
  * // data structure
@@ -19,7 +19,7 @@ import * as mat4 from '../../maths/mat4/index.js'
 /**
  * Create a new 2D geometry composed of outlines, either empty or containing the given outlines.
  *
- * @param {Array} [outlines] - list of outlines where each outline is an array of points
+ * @param {Array<Array<Vec2>>} [outlines] - list of outlines where each outline is an array of points
  * @returns {Geom2} a new geometry
  * @alias module:modeling/geom2.create
  *

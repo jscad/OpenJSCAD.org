@@ -5,7 +5,7 @@ import { EPS } from '../constants.js'
 import { fromPointAndDirection } from './fromPointAndDirection.js'
 
 /**
- * Create a line the intersection of the given planes.
+ * Create a line from the intersection of the given planes.
  *
  * @param {Line3} out - receiving line
  * @param {Plane} plane1 - first plane of reference

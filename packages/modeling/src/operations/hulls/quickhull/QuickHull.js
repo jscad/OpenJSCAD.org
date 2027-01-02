@@ -7,6 +7,10 @@ import { VertexList } from './VertexList.js'
 import { Vertex } from './Vertex.js'
 import { Face, VISIBLE, NON_CONVEX, DELETED } from './Face.js'
 
+/**
+ * @typedef {import('./HalfEdge.js').HalfEdge} HalfEdge
+ */
+
 /*
  * Original source from quickhull3d (https://github.com/mauriciopoppe/quickhull3d)
  * Copyright (c) 2015 Mauricio Poppe
@@ -168,7 +172,7 @@ export class QuickHull {
    * Reassigns as many vertices as possible from the unclaimed list to the new
    * faces
    *
-   * @param {Faces[]} newFaces
+   * @param {Face[]} newFaces
    */
   resolveUnclaimedPoints (newFaces) {
     // cache next vertex so that if `vertex.next` is destroyed it's still
@@ -201,7 +205,7 @@ export class QuickHull {
   /**
    * Computes the extremes of a tetrahedron which will be the initial hull
    *
-   * @return {number[]} The min/max vertices in the x,y,z directions
+   * @returns {[Array<Vertex>, Array<Vertex>]}
    */
   computeExtremes () {
     const min = []
@@ -297,7 +301,7 @@ export class QuickHull {
 
     // the next vertex is the one farthest to the plane `v0`, `v1`, `v2`
     // normalize((v2 - v1) x (v0 - v1))
-    const normal = plane.fromPoints([], v0.point, v1.point, v2.point)
+    const normal = plane.fromPoints(plane.create(), v0.point, v1.point, v2.point)
     // distance from the origin to the plane
     const distPO = dot(v0.point, normal)
     maxDistance = -1

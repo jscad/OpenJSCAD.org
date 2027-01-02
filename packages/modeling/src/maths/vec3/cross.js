@@ -2,8 +2,8 @@
  * Computes the cross product of the given vectors (AxB).
  *
  * @param {Vec3} out - receiving vector
- * @param {Vec3} a - first operand
- * @param {Vec3} b - second operand
+ * @param {Vec3|Vec4} a - first operand
+ * @param {Vec3|Vec4} b - second operand
  * @returns {Vec3} out
  * @alias module:modeling/maths/vec3.cross
  */

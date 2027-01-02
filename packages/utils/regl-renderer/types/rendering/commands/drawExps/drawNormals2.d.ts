@@ -1,2 +1,1 @@
-export = drawNormals;
-declare function drawNormals(regl: any, params: any): () => any;
+export declare const drawNormals: (regl: any, params: any) => () => any;

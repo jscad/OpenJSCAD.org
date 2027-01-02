@@ -1,9 +1,9 @@
 /**
  * Represents a 3D geometry consisting of a list of contours, where each contour consists of a list of planar vertices.
  *
- * @typedef Slice
- * @type {Object}
- * @property {Array} contours - list of contours, each contour containing a list of 3D vertices
+ * @typedef {Object} Slice
+ * @property {Array<Array<Vec3>>} contours - list of contours, each contour containing a list of 3D vertices
+ * @property {Color} [color] - optional color
  *
  * @example
  * // data structure

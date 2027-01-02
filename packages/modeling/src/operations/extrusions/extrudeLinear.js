@@ -9,12 +9,13 @@ import { extrudeLinearPath2 } from './extrudeLinearPath2.js'
  *
  * Accepts path2 or geom2 objects as input. Paths must be closed.
  *
- * @param {Object} options - options for extrude
- * @param {Number} [options.height=1] the height of the extrusion
- * @param {Number} [options.twistAngle=0] the final rotation (RADIANS) about the origin of the shape (if any)
- * @param {Number} [options.twistSteps=1] the resolution of the twist about the axis (if any)
- * @param {...Object} objects - the geometries to extrude
- * @return {Object|Array} the extruded geometry, or a list of extruded geometry
+ * @param {Object} [options] - options for extrude
+ * @param {number} [options.height=1] - the height of the extrusion
+ * @param {number} [options.twistAngle=0] - the final rotation (RADIANS) about the origin of the shape (if any)
+ * @param {number} [options.twistSteps=1] - the resolution of the twist about the axis (if any)
+ * @param {boolean} [options.repair=true] - repair gaps in the geometry
+ * @param {...any} objects - the geometries to extrude
+ * @return {Geom3|Array<Geom3>} the extruded geometry, or a list of extruded geometry
  * @alias module:modeling/extrusions.extrudeLinear
  *
  * @example
@@ -29,12 +30,10 @@ export const extrudeLinear = (options, ...objects) => {
   }
   const { height, twistAngle, twistSteps, repair } = Object.assign({ }, defaults, options)
 
-  options = { height, twistAngle, twistSteps, repair, offset: [0, 0, height] }
-
   const results = objects.map((object) => {
-    if (path2.isA(object)) return extrudeLinearPath2(options, object)
-    if (geom2.isA(object)) return extrudeLinearGeom2(options, object)
-    // if (geom3.isA(object)) return geom3.extrude(options, object)
+    if (path2.isA(object)) return extrudeLinearPath2({offset: [0, 0, height], twistAngle, twistSteps}, object)
+    if (geom2.isA(object)) return extrudeLinearGeom2({offset: [0, 0, height], twistAngle, twistSteps, repair}, object)
+    // if (geom3.isA(object)) return geom3.extrude(extrudeOptions, object)
     if (Array.isArray(object)) return extrudeLinear(options, ...object)
     return object
   })
